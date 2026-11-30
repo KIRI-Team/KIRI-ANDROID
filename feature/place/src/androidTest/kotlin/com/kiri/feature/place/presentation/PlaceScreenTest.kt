@@ -31,6 +31,20 @@ class PlaceScreenTest {
         compose.onNodeWithTag("place_card_1").assertIsDisplayed()
     }
 
+    @Test fun missionTabAppBarHasNoBackButtonButSavedListReturnsToMissions() {
+        val state = mutableStateOf(PlaceUiState(loading = false))
+        compose.setContent { KiriTheme { PlaceScreen(state.value) { event ->
+            if (event == PlaceUiEvent.SavedBackClicked) state.value = state.value.copy(showingSaved = false)
+        } } }
+        compose.onNodeWithTag("place_screen").assertIsDisplayed()
+        compose.onNodeWithContentDescription("뒤로").assertDoesNotExist()
+
+        compose.runOnIdle { state.value = state.value.copy(showingSaved = true) }
+        compose.onNodeWithContentDescription("뒤로").performClick()
+        compose.runOnIdle { assertFalse(state.value.showingSaved) }
+        compose.onNodeWithContentDescription("뒤로").assertDoesNotExist()
+    }
+
     @Test fun kiriPickOpensItsMissionAndDoesNotRepeatInTheRegularList() {
         val ordinary = PlaceMission("1", "일반 미션", "", "", PlaceCategory.CULTURE)
         val featured = ordinary.copy(

@@ -48,7 +48,6 @@ class PlaceViewModel @Inject constructor(
             PlaceUiEvent.NoticeDismissed -> dismissToast()
             PlaceUiEvent.SavedClicked -> showSaved()
             PlaceUiEvent.SavedBackClicked -> hideSaved()
-            PlaceUiEvent.BackClicked -> _effect.trySend(PlaceUiEffect.NavigateBack)
         }
     }
     private fun restoreFilters(): PlaceFilters {

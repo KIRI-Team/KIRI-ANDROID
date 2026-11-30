@@ -16,5 +16,4 @@ sealed interface PlaceUiEvent {
     data object NoticeDismissed : PlaceUiEvent
     data object SavedClicked : PlaceUiEvent
     data object SavedBackClicked : PlaceUiEvent
-    data object BackClicked : PlaceUiEvent
 }

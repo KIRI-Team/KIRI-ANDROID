@@ -41,12 +41,10 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun PlaceRoute(
-    onBack: () -> Unit = {},
     viewModel: PlaceViewModel = hiltViewModel(),
     onMission: (String, Long?) -> Unit = { _, _ -> },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val currentBack by rememberUpdatedState(onBack)
     val currentMission by rememberUpdatedState(onMission)
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -55,7 +53,6 @@ fun PlaceRoute(
             viewModel.refreshSaves()
             viewModel.effect.collect { effect ->
                 when (effect) {
-                    PlaceUiEffect.NavigateBack -> currentBack()
                     is PlaceUiEffect.OpenMission -> currentMission(effect.missionId, effect.kiriPickId)
                     // TODO: 제한 안내 UI 가 정해지면 바꾼다
                     is PlaceUiEffect.ShowMessage -> android.widget.Toast.makeText(context, effect.message, android.widget.Toast.LENGTH_SHORT).show()
@@ -80,11 +77,10 @@ fun PlaceScreen(state: PlaceUiState, onEvent: (PlaceUiEvent) -> Unit) {
     val onDismissToast = { onEvent(PlaceUiEvent.NoticeDismissed) }
     val onSaved = { onEvent(PlaceUiEvent.SavedClicked) }
     val onHideSaved = { onEvent(PlaceUiEvent.SavedBackClicked) }
-    val onBack = { onEvent(PlaceUiEvent.BackClicked) }
     LaunchedEffect(state.toast) { if (state.toast) { delay(3500); onDismissToast() } }
     Box(Modifier.fillMaxSize().background(KiriColor.Bg.Base).testTag("place_screen")) {
         Column {
-            KiriAppBar(if (state.showingSaved) "버킷리스트" else "미션", onBack = if (state.showingSaved) onHideSaved else onBack)
+            KiriAppBar(if (state.showingSaved) "버킷리스트" else "미션", onBack = onHideSaved.takeIf { state.showingSaved })
             if (!state.showingSaved) {
                 OutlinedTextField(value = state.query.keyword, onValueChange = onSearch,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp).heightIn(min = 56.dp).testTag("place_search"),
