@@ -113,7 +113,7 @@ fun PlaceScreen(state: PlaceUiState, onEvent: (PlaceUiEvent) -> Unit) {
                 )
             }
             if (!state.showingSaved) {
-                PlaceConditionFilters(state.query.filters) { filterSection = it }
+                PlaceMissionHeader(state.query.filters) { filterSection = 0 }
             }
             if (state.error != null && state.pending == null) {
                 Text(state.error, Modifier.padding(horizontal = 18.dp), color = KiriColor.Status.Error, style = KiriDetailTypography.Small)
