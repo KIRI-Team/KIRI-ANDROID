@@ -31,6 +31,20 @@ class PlaceScreenTest {
         compose.onNodeWithTag("place_card_1").assertIsDisplayed()
     }
 
+    @Test fun missionTabAppBarHasNoBackButtonButSavedListReturnsToMissions() {
+        val state = mutableStateOf(PlaceUiState(loading = false))
+        compose.setContent { KiriTheme { PlaceScreen(state.value) { event ->
+            if (event == PlaceUiEvent.SavedBackClicked) state.value = state.value.copy(showingSaved = false)
+        } } }
+        compose.onNodeWithTag("place_screen").assertIsDisplayed()
+        compose.onNodeWithContentDescription("뒤로").assertDoesNotExist()
+
+        compose.runOnIdle { state.value = state.value.copy(showingSaved = true) }
+        compose.onNodeWithContentDescription("뒤로").performClick()
+        compose.runOnIdle { assertFalse(state.value.showingSaved) }
+        compose.onNodeWithContentDescription("뒤로").assertDoesNotExist()
+    }
+
     @Test fun kiriPickOpensItsMissionAndDoesNotRepeatInTheRegularList() {
         val ordinary = PlaceMission("1", "일반 미션", "", "", PlaceCategory.CULTURE)
         val featured = ordinary.copy(
@@ -52,7 +66,7 @@ class PlaceScreenTest {
         compose.onNodeWithTag("place_kiri_pick_2").performClick()
         compose.runOnIdle { assertEquals(PlaceUiEvent.MissionClicked("2", 42), opened) }
     }
-    @Test fun filtersShowAppliedValuesAndOpenTheirOwnSections() {
+    @Test fun missionHeaderFilterIconOpensFiltersAndShowsWhetherAnyAreApplied() {
         val state = mutableStateOf(PlaceUiState(loading = false))
         compose.setContent {
             KiriTheme {
@@ -64,16 +78,30 @@ class PlaceScreenTest {
             }
         }
 
-        compose.onNodeWithTag("place_condition_1").assertIsNotSelected().performClick()
+        compose.onNodeWithText("미션 둘러보기").assertIsDisplayed()
+        compose.onNodeWithTag("place_condition_1").assertDoesNotExist()
+        compose.onNodeWithTag("place_filters").assertWidthIsEqualTo(44.dp).assertHeightIsEqualTo(44.dp)
+        compose.onNodeWithTag("place_filters").assertIsNotSelected().performClick()
         compose.onNodeWithTag("filter_region_서울").performClick()
         compose.onNodeWithTag("filter_apply").performClick()
-        compose.onNodeWithTag("place_condition_1").assertIsSelected()
-        compose.onNodeWithText("지역 · 서울").assertIsDisplayed()
-        compose.onNodeWithTag("place_condition_1").performClick()
+        compose.onNodeWithTag("place_filters").assertIsSelected().performClick()
         compose.onNodeWithTag("filter_reset").performClick()
         compose.onNodeWithTag("filter_apply").performClick()
-        compose.onNodeWithTag("place_condition_1").assertIsNotSelected()
-        compose.onNodeWithText("지역 · 서울").assertDoesNotExist()
+        compose.onNodeWithTag("place_filters").assertIsNotSelected()
+    }
+
+    @Test fun missionHeaderSitsBetweenKiriPickAndFirstCardLikeFigma() {
+        val ordinary = PlaceMission("1", "일반 미션", "", "", PlaceCategory.CULTURE)
+        val featured = ordinary.copy(id = "2", kiriPick = PlaceKiriPick(42, "추천 전시", "전시 둘러보기", null))
+        compose.setContent {
+            KiriTheme { PlaceScreen(PlaceUiState(items = listOf(ordinary, featured), loading = false, nextCursor = null)) {} }
+        }
+        val pick = compose.onNodeWithTag("place_kiri_picks").getUnclippedBoundsInRoot()
+        val title = compose.onNodeWithText("미션 둘러보기").getUnclippedBoundsInRoot()
+        val card = compose.onNodeWithTag("place_card_1").getUnclippedBoundsInRoot()
+        // Figma 11516:28758: 끼리픽 아래 21 → 제목(23) → 첫 카드까지 11 (제목 줄 24 기준)
+        assertEquals(21.5f, (title.top - pick.bottom).value, 1f)
+        assertEquals(11f, (card.top - (title.top + 24.dp)).value, 1f)
     }
 
     @Test fun completedCardShowsResaveAndUnfinishedCardDisablesSaving() {

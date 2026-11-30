@@ -68,7 +68,7 @@ fun KiriBottomBar(
                             }
                             Image(painterResource(icon), null, Modifier.size(24.dp))
                             Text(
-                                if (destination == TopLevelDestination.PLACE) "플레이스" else destination.label,
+                                destination.label,
                                 color = if (selected) KiriColor.Text.Accent else KiriColor.Text.Disabled,
                                 style = KiriDetailTypography.Small.copy(
                                     fontSize = 12.sp, lineHeight = 17.sp, letterSpacing = (-.48).sp,

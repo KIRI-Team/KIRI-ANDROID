@@ -18,7 +18,7 @@ private const val DETAIL_ROUTE = "place_graph/detail"
 fun NavGraphBuilder.placeNavHost(navController: NavHostController) {
     navigation(startDestination = START_ROUTE, route = GRAPH_ROUTE) {
         composable(START_ROUTE) {
-            PlaceRoute(onBack = { navController.popBackStack() }, onMission = { id, kiriPickId ->
+            PlaceRoute(onMission = { id, kiriPickId ->
                 val destination = "$DETAIL_ROUTE/${Uri.encode(id)}"
                 navController.navigate(kiriPickId?.let { "$destination?kiriPickId=$it" } ?: destination) {
                     launchSingleTop = true

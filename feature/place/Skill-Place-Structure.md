@@ -24,7 +24,7 @@ com.kiri.feature.place/
     ├── PlaceScreen.kt              PlaceRoute, 검색창, 목록, 저장 확인 팝업, 저장 토스트
     ├── PlaceKiriPickSection.kt     키리 픽 가로 목록
     ├── PlaceFilterSheet.kt         필터 바텀시트
-    ├── PlaceConditionFilters.kt    컨디션 필터 칩
+    ├── PlaceMissionHeader.kt       "미션 둘러보기" 제목 + 상세 필터 아이콘
     └── PlaceDatePicker.kt          날짜 선택 달력
 ```
 

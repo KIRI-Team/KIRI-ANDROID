@@ -16,7 +16,7 @@
 | 탭 | 그래프 함수 | 그래프 route | 시작 route |
 |---|---|---|---|
 | 홈 | `feature/home`의 `homeNavHost(...)` | `home_graph` | `home` |
-| 플레이스 | `feature/place`의 `placeNavHost(...)` | `place_graph` | `place` |
+| 미션(플레이스) | `feature/place`의 `placeNavHost(...)` | `place_graph` | `place` |
 | 기록 | `feature/record`의 `recordNavHost(...)` | `record_graph` | `record` |
 | 마이페이지 | `feature/mypage`의 `mypageGraph(...)` | `mypage_graph` | `mypage` |
 
@@ -51,7 +51,7 @@ internal fun NavHostController.navigateToTab(destination: TopLevelDestination) {
 | 탭 | 상세 경로 | 화면 |
 |---|---|---|
 | 홈 | `home_graph/recommendation/{missionId}` | detail의 `MissionPreviewRoute` |
-| 플레이스 | `place_graph/detail` | detail의 `MissionPreviewRoute` |
+| 미션(플레이스) | `place_graph/detail` | detail의 `MissionPreviewRoute` |
 | 기록 | `record_graph/server-schedule/{scheduleId}...` | record의 `ServerScheduleDetailRoute` |
 
 - 같은 Composable을 여러 탭에서 재사용하더라도 **route는 공용으로 묶지 않는다.** `"detail"`처럼 하나의 route를 여러 그래프에서 참조하면 백스택이 합쳐지거나 인자 전달이 꼬인다.
@@ -85,18 +85,18 @@ CompositionLocalProvider(LocalKiriBottomBarInset provides if (overlayBar) paddin
 ```
 
 - 바가 있으면 아래쪽 padding을 주지 않는다. 대신 바가 가리는 높이(바 높이 + 바깥 16dp 간격 + 시스템 내비게이션 인셋)를 uikit의 `LocalKiriBottomBarInset`으로 내려보낸다.
-- **탭 시작 화면의 스크롤 영역은 마지막 항목 아래에 `LocalKiriBottomBarInset.current`만큼 여백을 더한다.** 그래야 끝까지 스크롤했을 때 마지막 항목과 버튼이 바에 가리지 않는다. 지금 홈(`HomeScreen`), 플레이스(`PlaceScreen` 목록), 기록(`RecordCalendar`, `RecordBucketList`), 마이페이지(`MypageScreen`)가 이렇게 한다. 새 탭 화면이나 새 스크롤 목록을 만들면 같은 여백을 넣는다.
+- **탭 시작 화면의 스크롤 영역은 마지막 항목 아래에 `LocalKiriBottomBarInset.current`만큼 여백을 더한다.** 그래야 끝까지 스크롤했을 때 마지막 항목과 버튼이 바에 가리지 않는다. 지금 홈(`HomeScreen`), 미션(`PlaceScreen` 목록), 기록(`RecordCalendar`, `RecordBucketList`), 마이페이지(`MypageScreen`)가 이렇게 한다. 새 탭 화면이나 새 스크롤 목록을 만들면 같은 여백을 넣는다.
 - 바가 없는 하위 화면은 전체 `padding`을 적용해 시스템 내비게이션 바 위에서 끝난다. `LocalKiriBottomBarInset`은 0이다.
 - `BottomNavigationSpacingTest`가 다음을 확인한다.
   - 모든 탭에서 콘텐츠가 바 뒤까지 그려지는지
-  - 플레이스 목록의 마지막 저장 버튼이 바 위에 완전히 보이는지
+  - 미션 탭 목록의 마지막 저장 버튼이 바 위에 완전히 보이는지
 
 ## 5. 바텀바의 구성과 탭 제한
 
 `KiriBottomBar.kt`가 탭 목록, 선택 표시, 아이콘을 직접 정한다.
 
-- **탭 순서는 홈 → 플레이스 → 기록 → 마이페이지다.** `KiriBottomBar`의 `listOf(HOME, PLACE, RECORD, MY_PAGE)`가 순서를 정한다. `TopLevelDestination` enum 순서(HOME, RECORD, PLACE, MY_PAGE)와 다르니 enum 순서로 바를 그리지 않는다.
-- 플레이스 탭의 바 문구는 `"플레이스"`다. `TopLevelDestination.PLACE.label`(`"장소"`)이 아니라 바에서 따로 정한다.
+- **탭 순서는 홈 → 미션 → 기록 → 마이페이지다.** `KiriBottomBar`의 `listOf(HOME, PLACE, RECORD, MY_PAGE)`가 순서를 정한다. `TopLevelDestination` enum 순서(HOME, RECORD, PLACE, MY_PAGE)와 다르니 enum 순서로 바를 그리지 않는다.
+- 미션 탭(코드상 `PLACE`, `place_graph`)의 바 문구는 `TopLevelDestination.PLACE.label`인 `"미션"`이다. 예전 이름은 "플레이스"였고, route·패키지 이름은 그대로 `place`를 쓴다.
 - 아이콘은 uikit의 `R.drawable.kiri_nav_*`(선택)와 `kiri_nav_*_disabled`(비선택)를 쓴다. `TopLevelDestination.icon`(Material 아이콘)은 바에서 쓰지 않는다.
 - 선택 여부는 현재 destination의 `hierarchy`에 탭의 `graphRoute`가 있는지로 정한다. 바가 보이는 탭 시작 화면 기준으로 선택이 맞는다.
 - **둘러보기 사용자는 가족 탭을 누를 수 없다.** `MainScreen`이 다음 두 콜백을 넘긴다.

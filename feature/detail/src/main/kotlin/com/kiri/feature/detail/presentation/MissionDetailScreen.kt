@@ -331,10 +331,10 @@ private fun DetailHeader(
             KiriDetailAppBar(
                 calendarHeader?.title
                     ?: if (memorySubmitted) "${detail.familyName.ifBlank { "우리 가족" }} 기록"
-                    else if (discovery && reviewsSelected) "플레이스"
+                    else if (discovery && reviewsSelected) "미션"
                     else
                         detail.date?.let { "${it.monthValue}월 ${it.dayOfMonth}일" }
-                            ?: if (discovery) "플레이스" else "미션 상세",
+                            ?: if (discovery) "미션" else "미션 상세",
                 onBack,
             )
         Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 21.dp, bottom = 34.dp)) {

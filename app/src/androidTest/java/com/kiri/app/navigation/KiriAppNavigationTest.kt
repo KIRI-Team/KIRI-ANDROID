@@ -69,6 +69,12 @@ class KiriAppNavigationTest {
         compose.onNodeWithTag("home_screen").assertIsDisplayed()
     }
 
+    @Test fun placeTabIsLabeledMission() {
+        start()
+        compose.onNodeWithTag("bottom_nav_place", useUnmergedTree = true).assert(hasAnyDescendant(hasText("미션")))
+        compose.onNodeWithTag("bottom_nav_place", useUnmergedTree = true).assert(hasAnyDescendant(hasText("플레이스")).not())
+    }
+
     @Test fun thirdTabSavesAndRestoresBookmarkAcrossTabs() {
         start()
         compose.onNodeWithTag("bottom_nav_place").performClick()
