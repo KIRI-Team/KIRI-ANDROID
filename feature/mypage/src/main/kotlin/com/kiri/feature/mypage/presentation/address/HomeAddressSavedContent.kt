@@ -1,5 +1,6 @@
 package com.kiri.feature.mypage.presentation.address
 
+import com.kiri.uikit.color.KiriColorMode
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -87,7 +88,7 @@ internal fun HomeAddressSavedContent(
                 painter = painterResource(R.drawable.ic_mypage_edit_24),
                 contentDescription = "주소 수정",
                 modifier = Modifier.size(24.dp),
-                colorFilter = ColorFilter.tint(KiriColor.Icon.Disabled),
+                colorFilter = ColorFilter.tint(if (KiriColorMode.isLight) KiriColor.Icon.Secondary else KiriColor.Icon.Disabled),
             )
         }
     }

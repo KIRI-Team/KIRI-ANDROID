@@ -1,5 +1,6 @@
 package com.kiri.feature.record.presentation
 
+import com.kiri.uikit.color.lightOnlyTint
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -70,7 +71,8 @@ fun MemoryEditorScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 (1..5).forEach { score ->
                     Image(painterResource(if (draft.rating >= score) DetailR.drawable.memory_star_selected else DetailR.drawable.memory_star_unselected),
-                        "$score 점", Modifier.size(32.dp).selectable(draft.rating == score, role = Role.RadioButton) { onChange(draft.copy(rating = score)) }.testTag("memory_rating_$score"))
+                        "$score 점", Modifier.size(32.dp).selectable(draft.rating == score, role = Role.RadioButton) { onChange(draft.copy(rating = score)) }.testTag("memory_rating_$score"),
+                        colorFilter = lightOnlyTint(if (draft.rating >= score) KiriColor.Icon.Accent else KiriColor.Icon.Secondary))
                 }
             }
             Spacer(Modifier.height(44.dp))
@@ -89,7 +91,7 @@ fun MemoryEditorScreen(
                     }
                 }
                 Box(Modifier.size(137.dp).background(KiriColor.Bg.Secondary, RoundedCornerShape(8.dp)).clickable { photoPicker.launch(arrayOf("image/*")) }.testTag("add_memory_photo"), contentAlignment = Alignment.Center) {
-                    Image(painterResource(DetailR.drawable.memory_photo_add), "사진 추가", Modifier.size(24.dp))
+                    Image(painterResource(DetailR.drawable.memory_photo_add), "사진 추가", Modifier.size(24.dp), colorFilter = lightOnlyTint(KiriColor.Icon.Secondary))
                 }
             }
             Spacer(Modifier.height(45.dp))

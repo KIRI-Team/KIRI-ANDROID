@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -32,6 +33,7 @@ import com.kiri.feature.mypage.R
 import com.kiri.feature.mypage.model.common.MypageMenu
 import com.kiri.feature.mypage.model.common.MypageSection
 import com.kiri.uikit.color.KiriColor
+import com.kiri.uikit.color.KiriColorMode
 
 // 섹션 제목과 그 아래 둥근 메뉴 묶음
 @Composable
@@ -112,6 +114,8 @@ internal fun MypageMenuRow(
                 Image(
                     painter = painterResource(R.drawable.ic_mypage_chevron),
                     contentDescription = null,
+                    // 다크 #595959 그대로, 라이트는 Figma 11520:13476 의 #737473
+                    colorFilter = ColorFilter.tint(if (KiriColorMode.isLight) KiriColor.Icon.Secondary else KiriColor.Border.Strong),
                     modifier = Modifier.scale(scaleX = -1f, scaleY = 1f),
                 )
             }

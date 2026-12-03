@@ -1,5 +1,7 @@
 package com.kiri.feature.place.presentation
 
+import com.kiri.uikit.color.KiriColorMode
+import com.kiri.uikit.color.lightOnlyTint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -69,26 +71,26 @@ internal fun PlaceFilterSheet(
                                 style = KiriDetailTypography.Body)
                         }
                         HorizontalDivider(thickness = if (selectedSection == index) 2.dp else 1.dp,
-                            color = if (selectedSection == index) KiriColor.Text.Primary else KiriColor.Bg.Elevated)
+                            color = if (selectedSection == index) KiriColor.Text.Primary else if (KiriColorMode.isLight) KiriColor.Border.Default else KiriColor.Bg.Elevated)
                     }
                 }
             }
             LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("place_filter_content"), state = scroll) {
                 item {
                     Surface(onClick = { pickingDate = true }, shape = RoundedCornerShape(8.dp),
-                        color = KiriColor.Bg.Primary, border = androidx.compose.foundation.BorderStroke(1.dp, KiriColor.Bg.Tertiary),
+                        color = KiriColor.Bg.Primary, border = androidx.compose.foundation.BorderStroke(1.dp, if (KiriColorMode.isLight) KiriColor.Bg.Secondary else KiriColor.Bg.Tertiary),
                         modifier = Modifier.padding(18.dp).fillMaxWidth().heightIn(min = 48.dp).testTag("filter_date")) {
                         Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Image(painterResource(R.drawable.kiri_filter_calendar), null, Modifier.size(18.dp))
+                            Image(painterResource(R.drawable.kiri_filter_calendar), null, Modifier.size(18.dp), colorFilter = lightOnlyTint(KiriColor.Icon.Secondary))
                             Spacer(Modifier.width(8.dp))
                             Text(draft.dateEpochDay?.let { day ->
                                 LocalDate.ofEpochDay(day).format(DateTimeFormatter.ofPattern("M. d (E)", Locale.KOREAN)) +
                                     " · ${formatFilterTime(draft.minutesOfDay)}"
                             } ?: "날짜·시간", Modifier.weight(1f), style = KiriDetailTypography.Small, color = KiriColor.Text.Primary)
                             if (draft.dateEpochDay != null) IconButton(onClick = { draft = draft.copy(dateEpochDay = null) }, modifier = Modifier.testTag("filter_date_clear")) {
-                                Image(painterResource(R.drawable.kiri_filter_clear), "날짜 선택 해제", Modifier.size(18.dp))
+                                Image(painterResource(R.drawable.kiri_filter_clear), "날짜 선택 해제", Modifier.size(18.dp), colorFilter = lightOnlyTint(KiriColor.Icon.Secondary))
                             } else Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                                Image(painterResource(R.drawable.kiri_filter_back), null, Modifier.size(12.dp).rotate(180f))
+                                Image(painterResource(R.drawable.kiri_filter_back), null, Modifier.size(12.dp).rotate(180f), colorFilter = lightOnlyTint(KiriColor.Icon.Secondary))
                             }
                         }
                     }
@@ -126,8 +128,10 @@ internal fun PlaceFilterSheet(
                         RangeSlider(value = draft.minPrice.toFloat()..draft.maxPrice.toFloat(),
                             onValueChange = { draft = draft.copy(minPrice = it.start.toInt(), maxPrice = it.endInclusive.toInt()) },
                             valueRange = 0f..1_000_000f, modifier = Modifier.testTag("filter_price"),
-                            startThumb = { Image(painterResource(if (priceSelected) R.drawable.kiri_filter_thumb_selected else R.drawable.kiri_filter_thumb), null, Modifier.size(18.dp)) },
-                            endThumb = { Image(painterResource(if (priceSelected) R.drawable.kiri_filter_thumb_selected else R.drawable.kiri_filter_thumb), null, Modifier.size(18.dp)) },
+                            startThumb = { Image(painterResource(if (priceSelected) R.drawable.kiri_filter_thumb_selected else R.drawable.kiri_filter_thumb), null, Modifier.size(18.dp),
+                                colorFilter = lightOnlyTint(if (priceSelected) KiriColor.Primary.Default else KiriColor.Border.Strong)) },
+                            endThumb = { Image(painterResource(if (priceSelected) R.drawable.kiri_filter_thumb_selected else R.drawable.kiri_filter_thumb), null, Modifier.size(18.dp),
+                                colorFilter = lightOnlyTint(if (priceSelected) KiriColor.Primary.Default else KiriColor.Border.Strong)) },
                             colors = SliderDefaults.colors(activeTrackColor = trackColor, inactiveTrackColor = KiriColor.Bg.Secondary),
                             track = { range -> SliderDefaults.Track(rangeSliderState = range, modifier = Modifier.height(8.dp),
                                 colors = SliderDefaults.colors(activeTrackColor = trackColor, inactiveTrackColor = KiriColor.Bg.Secondary),

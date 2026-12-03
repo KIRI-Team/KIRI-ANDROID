@@ -31,16 +31,30 @@ object KiriPrimitiveColor {
     val Green800 = Color(0xFF568F27)
     val Green900 = Color(0xFF3C641C)
 
+    // 라이트 모드 전용 초록 (Figma green/light-*)
+    val GreenLightFill = Color(0xFF94DF4C)
+    val GreenLightIcon = Color(0xFF559A27)
+    val GreenLightText = Color(0xFF38741C)
+
+    val Blue50 = Color(0xFFEAF3FD)
     val Blue500 = Color(0xFF6BAAF2)
+    val Blue700 = Color(0xFF2F6FC0)
     val Blue900 = Color(0xFF20364F)
 
+    val Red50 = Color(0xFFFDECEC)
     val Red500 = Color(0xFFF36B6B)
+    val Red700 = Color(0xFFC63B3B)
     val Red900 = Color(0xFF4A2424)
 
+    val Yellow50 = Color(0xFFFDF6E3)
     val Yellow500 = Color(0xFFF1C75B)
+    val Yellow700 = Color(0xFFA87A10)
     val Yellow900 = Color(0xFF463A1D)
 
     // 투명도 값은 Figma 변수 값을 그대로 따른다 (이름의 숫자와 다를 수 있음)
+    val AlphaBlack08 = Color(0x14000000)
+    val AlphaBlack12 = Color(0x1F000000)
+    val AlphaBlack30 = Color(0x4D000000)
     val AlphaBlack60 = Color(0xB2000000)
     val AlphaGreen10 = Color(0x339BEA51)
     val AlphaGreen16 = Color(0x339BEA51)

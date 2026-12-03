@@ -11,6 +11,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -29,6 +30,7 @@ import com.kiri.feature.record.presentation.bucket.RecordBucketList
 import com.kiri.feature.record.presentation.calendar.RecordCalendar
 import com.kiri.uikit.KiriTheme
 import com.kiri.uikit.color.KiriColor
+import com.kiri.uikit.color.KiriColorMode
 import com.kiri.uikit.component.KiriDetailTypography
 
 @Composable
@@ -74,7 +76,13 @@ fun RecordScreen(state: RecordUiState, onEvent: (RecordUiEvent) -> Unit, modifie
                     Text(tab.label, color = if (state.tab == tab) KiriColor.Text.Strong else KiriColor.Text.Tertiary,
                         style = KiriDetailTypography.Title, modifier = Modifier.padding(bottom = 8.dp))
                     Image(painterResource(if (state.tab == tab) R.drawable.record_tab_active else R.drawable.record_tab_inactive),
-                        null, Modifier.fillMaxWidth().height(1.dp), contentScale = ContentScale.FillBounds)
+                        null, Modifier.fillMaxWidth().height(1.dp), contentScale = ContentScale.FillBounds,
+                        // 라이트: Figma 11520:11628 선택 검정, 미선택 검정 30%
+                        colorFilter = if (KiriColorMode.isLight) {
+                            ColorFilter.tint(if (state.tab == tab) KiriColor.Text.Strong else KiriColor.Text.Strong.copy(alpha = .3f))
+                        } else {
+                            null
+                        })
                 }
             }
         }

@@ -1,5 +1,6 @@
 package com.kiri.feature.record.presentation.calendar
 
+import com.kiri.uikit.color.lightOnlyTint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -11,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -21,6 +23,7 @@ import com.kiri.feature.record.R
 import com.kiri.feature.record.model.*
 import com.kiri.feature.record.presentation.RecordPhotoImage
 import com.kiri.uikit.color.KiriColor
+import com.kiri.uikit.color.KiriColorMode
 import com.kiri.uikit.component.KiriAsyncImage
 import com.kiri.uikit.component.KiriDetailTypography
 import java.time.LocalDate
@@ -107,12 +110,18 @@ internal fun CalendarCell(
                             }
                         ),
                         null,
-                        Modifier.size(33.6.dp).then(
+                        // 라이트: Figma 확정 #1A1A1A, 예정 #737473. 오늘 시계는 라이트 디자인이 없어 원래 색을 쓴다
+                        colorFilter = when {
+                            !KiriColorMode.isLight || schedule == ScheduleCellLook.TODAY -> null
+                            schedule == ScheduleCellLook.UPCOMING -> ColorFilter.tint(KiriColor.Icon.Primary)
+                            else -> ColorFilter.tint(KiriColor.Icon.Secondary)
+                        },
+                        modifier = Modifier.size(33.6.dp).then(
                             if (mark == RecordCalendarMark.CANCELLED) Modifier.testTag("record_cancelled_$date") else Modifier
                         ),
                     )
                 RecordCalendarMark.BUCKET ->
-                    Image(painterResource(R.drawable.record_bucket), null, Modifier.size(33.dp))
+                    Image(painterResource(R.drawable.record_bucket), null, Modifier.size(33.dp), colorFilter = lightOnlyTint(KiriColor.Icon.Primary))
                 RecordCalendarMark.PHOTO_FIRST,
                 RecordCalendarMark.PHOTO_SECOND -> Unit
                 null -> Unit

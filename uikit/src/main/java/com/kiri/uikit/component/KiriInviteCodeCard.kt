@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -109,7 +110,11 @@ fun KiriInviteCodeCard(
                     overflow = TextOverflow.Ellipsis,
                     style = valueStyle,
                 )
-                Image(painter = painterResource(R.drawable.kiri_copy), contentDescription = null)
+                Image(
+                    painter = painterResource(R.drawable.kiri_copy),
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(KiriColor.Text.Disabled),
+                )
             }
         }
     }

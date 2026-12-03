@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.kiri.uikit.KiriTypography
 import com.kiri.uikit.R
 import com.kiri.uikit.color.KiriColor
+import com.kiri.uikit.color.KiriColorMode
 
 /**
  * Figma 8450:18276 (KIRI/Empty State, Type=Record). 점선 테두리 박스 안에 문구와 흐린 끼리 캐릭터를 둔다.
@@ -56,7 +57,8 @@ fun KiriEmptyState(text: String, modifier: Modifier = Modifier) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            Text(text, color = KiriColor.Text.Disabled, style = KiriTypography.TitleMedium)
+            // 라이트 문구는 Figma #595A59
+            Text(text, color = if (KiriColorMode.isLight) KiriColor.Text.Tertiary else KiriColor.Text.Disabled, style = KiriTypography.TitleMedium)
             Box(
                 Modifier.size(80.dp).alpha(0.2f).background(KiriColor.Bg.Secondary, CircleShape),
                 contentAlignment = Alignment.Center,

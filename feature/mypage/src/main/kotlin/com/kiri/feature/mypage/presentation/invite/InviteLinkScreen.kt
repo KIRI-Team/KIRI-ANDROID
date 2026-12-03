@@ -200,7 +200,7 @@ private fun InviteCodeCards(
     }
 }
 
-private val captionStyle = TextStyle(
+private val captionStyle: TextStyle get() = TextStyle(
     color = KiriColor.Text.Tertiary,
     fontSize = 14.sp,
     fontWeight = FontWeight.Normal,

@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import com.kiri.feature.record.R
 import com.kiri.uikit.KiriTheme
 import com.kiri.uikit.color.KiriColor
+import com.kiri.uikit.color.KiriColorMode
 import com.kiri.uikit.color.KiriComponentColor
 import com.kiri.uikit.component.KiriButton
 import com.kiri.uikit.component.KiriButtonTone
@@ -246,10 +247,15 @@ private fun ScheduleRequestCard(
 // 편지봉투 배경 (Figma 9424:23066). 몸통 위에 덮개 삼각형을 얹고 묶음 전체를 30% 불투명도로 그린다.
 // Figma 원본은 덮개 오른쪽 끝이 몸통보다 34 짧고 꼭짓점이 가운데에서 왼쪽으로 13.5 치우쳐 있어,
 // 덮개가 카드 폭 전체를 덮고 꼭짓점이 가운데 오도록 바로잡았다. 색·깊이·그림자는 원본 값을 쓴다
+// 라이트(Figma 11520:14253)는 몸통 #FFFFFE, 덮개 #B3B3B3 이고, 흰 그림자는 보이지 않아 검정으로 그린다
 @Composable
 private fun RequestEnvelope(modifier: Modifier) {
+    val isLight = KiriColorMode.isLight
+    val bodyColor = if (isLight) KiriColor.Bg.Base else KiriColor.Bg.Secondary
+    val flapColor = if (isLight) KiriColor.Border.Strong else KiriColor.Bg.Tertiary
+    val shadowColor = if (isLight) Color.Black else KiriColor.Bg.Base
     Canvas(modifier.graphicsLayer { alpha = 0.3f; compositingStrategy = CompositingStrategy.Offscreen }) {
-        drawRect(KiriColor.Bg.Secondary)
+        drawRect(bodyColor)
         val flap = Path().apply {
             moveTo(0f, 0f)
             lineTo(size.width, 0f)
@@ -259,8 +265,8 @@ private fun RequestEnvelope(modifier: Modifier) {
         // 덮개 아래 그림자: y 2, 흐림 5 (Android 9 미만은 하드웨어 가속에서 그림자가 그려지지 않는다)
         val paint = Paint().asFrameworkPaint().apply {
             isAntiAlias = true
-            color = KiriColor.Bg.Tertiary.toArgb()
-            setShadowLayer(8.dp.toPx(), 0f, 2.dp.toPx(), KiriColor.Bg.Base.toArgb())
+            color = flapColor.toArgb()
+            setShadowLayer(8.dp.toPx(), 0f, 2.dp.toPx(), shadowColor.toArgb())
         }
         drawIntoCanvas { it.nativeCanvas.drawPath(flap.asAndroidPath(), paint) }
     }
@@ -281,7 +287,7 @@ private fun ScheduleRequestInfo(icon: Int, text: String, gap: Int, changed: Bool
             painterResource(icon),
             contentDescription = null,
             modifier = Modifier.size(24.dp),
-            colorFilter = if (changed) ColorFilter.tint(KiriColor.Text.Accent) else null,
+            colorFilter = ColorFilter.tint(if (changed) KiriColor.Text.Accent else KiriColor.Icon.Secondary),
         )
         Spacer(Modifier.width(gap.dp))
         Text(

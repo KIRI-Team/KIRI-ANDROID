@@ -1,5 +1,7 @@
 package com.kiri.feature.record.presentation
 
+import com.kiri.uikit.color.KiriColorMode
+import com.kiri.uikit.color.lightOnlyTint
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
@@ -112,8 +114,8 @@ internal fun RecordMemoryContent(
                         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .57f)))
                         Surface(onClick = { photoActions = false; onChangePhoto() }, color = KiriColor.Bg.Tertiary, border = BorderStroke(1.dp, KiriColor.Border.Default), shape = RoundedCornerShape(100.dp), modifier = Modifier.align(Alignment.TopStart).padding(10.dp).testTag("change_record_photo")) {
                             Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Image(painterResource(R.drawable.record_memory_edit_small), null, Modifier.size(18.dp))
-                                Text("사진 변경", style = KiriDetailTypography.Small, color = KiriColor.Text.Primary)
+                                Image(painterResource(R.drawable.record_memory_edit_small), null, Modifier.size(18.dp), colorFilter = lightOnlyTint(KiriColor.Icon.Secondary))
+                                Text("사진 변경", style = KiriDetailTypography.Small, color = if (KiriColorMode.isLight) KiriColor.Text.Secondary else KiriColor.Text.Primary)
                             }
                         }
                     }
@@ -171,11 +173,11 @@ internal fun FamilyMemoryCard(memory: MemoryCardUi, saving: Boolean, onEdit: (()
     Box(Modifier.fillMaxWidth().background(KiriColor.Bg.Primary, RoundedCornerShape(16.dp)).testTag("family_memory_${memory.id}")) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Image(painterResource(R.drawable.record_memory_avatar), null, Modifier.size(36.dp))
+            Image(painterResource(R.drawable.record_memory_avatar), null, Modifier.size(36.dp), colorFilter = lightOnlyTint(KiriColor.Bg.Base))
             Text(if (memory.role.isBlank()) memory.authorName else "${memory.authorName} I ${memory.role}", Modifier.weight(1f).padding(start = 14.dp), style = KiriDetailTypography.Body, color = KiriColor.Text.Primary)
             if (onEdit != null) {
                 Row(Modifier.clickable(enabled = !saving, onClick = onEdit).testTag("edit_record_${memory.id}"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Image(painterResource(R.drawable.record_memory_edit), null, Modifier.size(24.dp))
+                    Image(painterResource(R.drawable.record_memory_edit), null, Modifier.size(24.dp), colorFilter = lightOnlyTint(KiriColor.Icon.Secondary))
                     Text("수정하기", style = KiriDetailTypography.Small, color = KiriColor.Text.Secondary)
                 }
             }
@@ -191,7 +193,7 @@ internal fun FamilyMemoryCard(memory: MemoryCardUi, saving: Boolean, onEdit: (()
     }
     if (onEdit != null || onDelete != null) Box(Modifier.align(Alignment.TopEnd).padding(end = 8.dp).offset(y = (-4).dp)) {
         IconButton(onClick = { menu = true }, enabled = !saving, modifier = Modifier.size(36.dp).testTag("record_memory_menu_${memory.id}")) {
-            Image(painterResource(R.drawable.record_memory_more), "기록 메뉴", Modifier.size(16.dp, 4.dp))
+            Image(painterResource(R.drawable.record_memory_more), "기록 메뉴", Modifier.size(16.dp, 4.dp), colorFilter = lightOnlyTint(KiriColor.Icon.Secondary))
         }
         if (menu) Popup(alignment = Alignment.TopEnd, offset = IntOffset(0, menuOffset), onDismissRequest = { menu = false }, properties = PopupProperties(focusable = true)) {
             Surface(color = KiriColor.Bg.Tertiary, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, KiriColor.Border.Default)) {
@@ -241,11 +243,11 @@ fun RecordPhotoSelectionContent(
                 Box(Modifier.aspectRatio(1f).clip(RoundedCornerShape(4.dp)).selectable(selected, enabled = !saving, role = Role.RadioButton) { onSelect(photo.id) }.testTag("record_photo_${photo.id}")) {
                     RecordPhotoImage(photo, Modifier.fillMaxSize())
                     if (photo.id == currentPhotoId) {
-                        Box(Modifier.fillMaxSize().background(KiriColor.Bg.Base.copy(alpha = .45f)))
+                        Box(Modifier.fillMaxSize().background(if (KiriColorMode.isLight) Color.Black.copy(alpha = .3f) else KiriColor.Bg.Base.copy(alpha = .45f)))
                         Text("현재사진", Modifier.align(Alignment.Center).background(KiriColor.Bg.Tertiary, RoundedCornerShape(100.dp)).padding(horizontal = 14.dp, vertical = 6.dp), color = KiriColor.Text.Primary, style = KiriDetailTypography.Small)
                     } else if (selected) {
                         Box(Modifier.fillMaxSize().background(KiriColor.Primary.Default.copy(alpha = .2f)))
-                        Image(painterResource(R.drawable.record_memory_selected), "선택됨", Modifier.size(32.dp).align(Alignment.Center))
+                        Image(painterResource(R.drawable.record_memory_selected), "선택됨", Modifier.size(32.dp).align(Alignment.Center), colorFilter = lightOnlyTint(KiriColor.Icon.Accent))
                     }
                 }
             }
@@ -270,7 +272,7 @@ private fun RecordToast(message: String?, onDismiss: () -> Unit) {
 private fun RecordMemoryAppBar(title: String, onBack: () -> Unit) {
     KiriAppBar(title, onBack = onBack, leadingIconSlot = {
         IconButton(onBack, Modifier.size(44.dp)) {
-            Image(painterResource(R.drawable.record_memory_back), "뒤로", Modifier.size(7.529.dp, 15.059.dp))
+            Image(painterResource(R.drawable.record_memory_back), "뒤로", Modifier.size(7.529.dp, 15.059.dp), colorFilter = lightOnlyTint(KiriColor.Icon.Secondary))
         }
     })
 }

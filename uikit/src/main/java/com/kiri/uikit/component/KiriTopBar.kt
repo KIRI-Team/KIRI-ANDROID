@@ -74,7 +74,8 @@ fun KiriTopBar(
                 Image(
                     painter = painterResource(R.drawable.ic_kiri_back_arrow),
                     contentDescription = "뒤로가기",
-                    colorFilter = if (enabled) null else ColorFilter.tint(KiriColor.Icon.Disabled),
+                    // 활성: Icon.Primary (다크 D9D9D8 / 라이트 1A1A1A)
+                    colorFilter = ColorFilter.tint(if (enabled) KiriColor.Icon.Primary else KiriColor.Icon.Disabled),
                 )
             }
         }

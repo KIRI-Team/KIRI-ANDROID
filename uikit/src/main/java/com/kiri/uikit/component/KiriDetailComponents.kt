@@ -1,5 +1,6 @@
 package com.kiri.uikit.component
 
+import com.kiri.uikit.color.lightOnlyTint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -58,7 +59,7 @@ fun KiriAppBar(
 fun KiriLeadingIconSlot(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     IconButton(onClick = onClick, enabled = enabled, modifier = modifier.size(52.dp)) {
         // Supplied SVG already contains the centered back icon within the 52px slot.
-        Image(painterResource(R.drawable.kiri_leading_icon_slot), "뒤로", Modifier.size(52.dp))
+        Image(painterResource(R.drawable.kiri_leading_icon_slot), "뒤로", Modifier.size(52.dp), colorFilter = lightOnlyTint(KiriColor.Icon.Primary))
     }
 }
 
@@ -106,7 +107,7 @@ fun KiriDetailSuggestionCard(title: String, description: String, modifier: Modif
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-                    if (leadingIcon != null) leadingIcon() else Image(painterResource(R.drawable.kiri_umbrella_active), null, Modifier.size(width = 19.dp, height = 21.dp))
+                    if (leadingIcon != null) leadingIcon() else Image(painterResource(R.drawable.kiri_umbrella_active), null, Modifier.size(width = 19.dp, height = 21.dp), colorFilter = lightOnlyTint(KiriColor.Icon.Primary))
                 }
                 Text(title, color = KiriColor.Text.Strong, style = if (item) KiriDetailTypography.Title.copy(lineHeight = 22.sp) else KiriDetailTypography.Title)
             }

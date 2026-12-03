@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -97,7 +98,11 @@ internal fun NotificationTimeDialog(
                             .testTag("notification_time_close"),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Image(painter = painterResource(R.drawable.ic_mypage_close), contentDescription = "닫기")
+                        Image(
+                            painter = painterResource(R.drawable.ic_mypage_close),
+                            contentDescription = "닫기",
+                            colorFilter = ColorFilter.tint(KiriColor.Text.Secondary),
+                        )
                     }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

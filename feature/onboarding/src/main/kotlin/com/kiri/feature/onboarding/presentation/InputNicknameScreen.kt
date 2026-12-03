@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import com.kiri.feature.onboarding.R
 import androidx.compose.runtime.Composable
@@ -64,7 +65,11 @@ fun InputNicknameScreen(
                 enabled = !isSubmitting,
                 // Figma 닉네임 입력칸 오른쪽 화살표 (Handoff 9817:14123)
                 trailingIcon = {
-                    Image(painter = painterResource(R.drawable.ic_onboarding_arrow_right), contentDescription = null)
+                    Image(
+                        painter = painterResource(R.drawable.ic_onboarding_arrow_right),
+                        contentDescription = null,
+                        colorFilter = ColorFilter.tint(KiriColor.Icon.Primary),
+                    )
                 },
             )
         }

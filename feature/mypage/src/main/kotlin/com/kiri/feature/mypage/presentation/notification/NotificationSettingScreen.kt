@@ -1,5 +1,6 @@
 package com.kiri.feature.mypage.presentation.notification
 
+import com.kiri.uikit.color.KiriColorMode
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -178,7 +179,7 @@ private fun RegularTimeRow(
             .fillMaxWidth()
             .alpha(if (enabled) 1f else DISABLED_ALPHA)
             .clip(RoundedCornerShape(8.dp))
-            .background(KiriComponentColor.Button.FilledNeutral.BgDefault)
+            .background(if (KiriColorMode.isLight) KiriColor.Bg.Primary else KiriComponentColor.Button.FilledNeutral.BgDefault)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp)
             .testTag("notification_regular_time"),

@@ -1,5 +1,7 @@
 package com.kiri.feature.place.presentation
 
+import androidx.compose.ui.graphics.ColorFilter
+import com.kiri.uikit.color.KiriColorMode
 import com.kiri.uikit.component.LocalKiriBottomBarInset
 import com.kiri.feature.place.PlaceViewModel
 import com.kiri.feature.place.model.*
@@ -156,7 +158,7 @@ fun PlaceScreen(state: PlaceUiState, onEvent: (PlaceUiEvent) -> Unit) {
     }
     state.pending?.let { mission ->
         Dialog(onDismissRequest = onDismissSave, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            Surface(Modifier.padding(horizontal = 22.dp).widthIn(max = 345.dp).fillMaxWidth().testTag("place_save_dialog"), color = KiriColor.Bg.Secondary, shape = RoundedCornerShape(16.dp)) {
+            Surface(Modifier.padding(horizontal = 22.dp).widthIn(max = 345.dp).fillMaxWidth().testTag("place_save_dialog"), color = if (KiriColorMode.isLight) KiriColor.Bg.Primary else KiriColor.Bg.Secondary, shape = RoundedCornerShape(16.dp)) {
                 Column(Modifier.padding(horizontal = 22.dp, vertical = 28.dp)) {
                     Text("버킷리스트에 저장하시겠습니까?", style = KiriDetailTypography.Title.copy(fontSize = 20.sp, lineHeight = 28.sp), color = KiriColor.Text.Strong)
                     Spacer(Modifier.height(20.dp))
@@ -197,7 +199,13 @@ private fun PlaceMissionCard(mission: PlaceMission, onSave: () -> Unit, onOpen: 
                 mission.rating?.takeIf { it.isNotBlank() }?.let { rating ->
                     Surface(Modifier.padding(7.dp), color = KiriColor.Bg.Tertiary, shape = RoundedCornerShape(100.dp)) {
                         Row(Modifier.padding(horizontal = 6.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Image(painterResource(R.drawable.place_star), null, Modifier.size(12.dp))
+                            Image(
+                                painterResource(R.drawable.place_star),
+                                null,
+                                Modifier.size(12.dp),
+                                // 라이트: Figma 11924:30112 #737473
+                                colorFilter = if (KiriColorMode.isLight) ColorFilter.tint(KiriColor.Icon.Secondary) else null,
+                            )
                             Text(rating, color = KiriColor.Text.Tertiary, style = KiriDetailTypography.Small.copy(fontWeight = FontWeight.Medium, fontSize = 10.sp, lineHeight = 14.sp, letterSpacing = (-0.4).sp))
                         }
                     }
@@ -219,7 +227,17 @@ private fun PlaceMissionCard(mission: PlaceMission, onSave: () -> Unit, onOpen: 
                         }
                     }
                     Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) { IconButton(onClick = onSave, enabled = mission.canSave && !mission.saved, modifier = Modifier.requiredSize(48.dp).testTag("place_save_${mission.id}")) {
-                        Image(painterResource(if (mission.saved) R.drawable.place_bookmark_filled else R.drawable.place_bookmark_outline), mission.saveLabel, Modifier.size(24.dp))
+                        Image(
+                            painterResource(if (mission.saved) R.drawable.place_bookmark_filled else R.drawable.place_bookmark_outline),
+                            mission.saveLabel,
+                            Modifier.size(24.dp),
+                            // 라이트: 저장됨은 Figma 처럼 초록 한 색(#559A27), 저장 안 됨은 회색(#737473)
+                            colorFilter = if (KiriColorMode.isLight) {
+                                ColorFilter.tint(if (mission.saved) KiriColor.Icon.Accent else KiriColor.Icon.Secondary)
+                            } else {
+                                null
+                            },
+                        )
                     } }
                 }
             }
@@ -228,7 +246,7 @@ private fun PlaceMissionCard(mission: PlaceMission, onSave: () -> Unit, onOpen: 
 }
 @Composable
 private fun PlaceDialogButton(label: String, onClick: () -> Unit, accent: Boolean, enabled: Boolean, modifier: Modifier) {
-    Button(onClick, modifier.heightIn(min = 54.dp), enabled = enabled, shape = RoundedCornerShape(8.dp), colors = ButtonDefaults.buttonColors(containerColor = if (accent) KiriColor.Primary.Default else KiriColor.Bg.Primary, contentColor = if (accent) KiriColor.Text.Inverse else KiriColor.Text.Primary), contentPadding = PaddingValues(8.dp)) {
+    Button(onClick, modifier.heightIn(min = 54.dp), enabled = enabled, shape = RoundedCornerShape(8.dp), colors = ButtonDefaults.buttonColors(containerColor = if (accent) KiriColor.Primary.Default else if (KiriColorMode.isLight) KiriColor.Bg.Secondary else KiriColor.Bg.Primary, contentColor = if (accent && !KiriColorMode.isLight) KiriColor.Text.Inverse else KiriColor.Text.Primary), contentPadding = PaddingValues(8.dp)) {
         Text(label, style = KiriDetailTypography.Body.copy(fontWeight = FontWeight.Medium, lineHeight = 24.sp))
     }
 }

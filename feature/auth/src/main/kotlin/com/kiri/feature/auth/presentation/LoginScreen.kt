@@ -124,6 +124,8 @@ internal fun LoginIntroScene(now: () -> Float, modifier: Modifier = Modifier) {
         Image(
             painter = painterResource(R.drawable.img_auth_intro_wordmark),
             contentDescription = "KIRI",
+            // 다크 #9BEA51 / 라이트 #94DF4C (Figma 11520:9916)
+            colorFilter = ColorFilter.tint(KiriColor.Primary.Default),
             modifier = Modifier
                 .centeredAt(LoginIntroMotion.WORDMARK_CENTER_X, LoginIntroMotion.WORDMARK_CENTER_Y, 275.934f, 99.531f)
                 .graphicsLayer {

@@ -16,11 +16,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -31,7 +33,9 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import com.kiri.uikit.color.KiriColor
+import com.kiri.uikit.color.KiriColorMode
 import com.kiri.uikit.color.KiriComponentColor
 
 // 가운데 뜨는 팝업 (로그아웃 확인, 오픈 라이선스 세부 내용)
@@ -51,6 +55,11 @@ fun MypageDialog(
         // Figma 팝업은 화면 양옆에 23dp 만 남기므로 기본 너비 제한을 끈다
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
+        // 라이트: 뒤 화면 덮개를 Figma 11520:13760 (검정 30% × 불투명도 70% ≈ 21%)에 맞춘다. 다크는 기본값 그대로
+        if (KiriColorMode.isLight) {
+            val view = LocalView.current
+            SideEffect { (view.parent as? DialogWindowProvider)?.window?.setDimAmount(LIGHT_DIM_AMOUNT) }
+        }
         Column(
             modifier = modifier
                 .padding(horizontal = 23.dp)
@@ -171,3 +180,5 @@ private fun MypageDialogPreview() {
         },
     )
 }
+
+private const val LIGHT_DIM_AMOUNT = 0.21f

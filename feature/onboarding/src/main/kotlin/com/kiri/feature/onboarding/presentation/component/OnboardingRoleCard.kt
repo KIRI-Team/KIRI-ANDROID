@@ -1,5 +1,6 @@
 package com.kiri.feature.onboarding.presentation.component
 
+import com.kiri.uikit.color.KiriColorMode
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
@@ -63,7 +64,7 @@ fun OnboardingRoleCard(
                 text = koreanName,
                 textAlign = TextAlign.Center,
                 style = com.kiri.uikit.KiriTypography.Value.copy(lineHeight = 28.sp),
-                color = if (selected) KiriColor.Text.Accent else KiriColor.Text.Disabled,
+                color = if (selected) KiriColor.Text.Accent else if (KiriColorMode.isLight) KiriColor.Text.Tertiary else KiriColor.Text.Disabled,
             )
         }
     }

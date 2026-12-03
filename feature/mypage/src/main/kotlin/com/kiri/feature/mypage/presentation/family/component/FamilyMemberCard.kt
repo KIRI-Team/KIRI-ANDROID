@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -109,6 +110,7 @@ fun FamilyMemberCard(
             Image(
                 painter = painterResource(R.drawable.ic_mypage_edit),
                 contentDescription = "닉네임 수정",
+                colorFilter = ColorFilter.tint(KiriColor.Icon.Secondary),
                 modifier = Modifier
                     .size(18.dp)
                     .clip(CircleShape)

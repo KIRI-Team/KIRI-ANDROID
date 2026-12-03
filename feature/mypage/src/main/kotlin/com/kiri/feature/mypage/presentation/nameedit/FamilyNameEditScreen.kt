@@ -1,5 +1,6 @@
 package com.kiri.feature.mypage.presentation.nameedit
 
+import com.kiri.uikit.color.KiriColorMode
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -40,7 +41,7 @@ fun FamilyNameEditScreen(
         // Handoff 10298:38300
         title = "가족명을 수정해요",
         subtitle = "가족명은 월 1회 수정 가능합니다",
-        subtitleColor = KiriColor.Text.Tertiary,
+        subtitleColor = if (KiriColorMode.isLight) KiriColor.Text.Primary else KiriColor.Text.Tertiary,
         placeholder = "현재 가족 이름: ${state.currentName}",
         testTag = "family_name_edit_screen",
         appBarTitle = "가족명 수정",

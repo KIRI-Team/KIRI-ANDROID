@@ -1,6 +1,8 @@
 package com.kiri.feature.onboarding.presentation.component
 
-import androidx.compose.foundation.Image
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import com.kiri.uikit.color.KiriColorMode
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -24,7 +25,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kiri.feature.onboarding.R
 import com.kiri.uikit.color.KiriColor
 
 @Composable
@@ -63,19 +63,22 @@ fun OnboardingCodeInput(
 
 @Composable
 private fun CodeBox(char: Char?) {
-    if (char == null) {
-        Image(
-            painter = painterResource(R.drawable.ic_onboarding_code_box),
-            contentDescription = null,
-        )
-        return
-    }
+    // 칸 배경: 다크 #343433, 라이트 #F7F7F6 (Figma 11520:10425). 빈 칸은 가운데 짧은 선을 긋는다
+    val boxColor = if (KiriColorMode.isLight) KiriColor.Bg.Primary else KiriColor.Bg.Tertiary
+    val lineColor = KiriColor.Border.Default
     Box(
         modifier = Modifier
             .size(width = 43.dp, height = 56.dp)
-            .background(KiriColor.Bg.Tertiary, RoundedCornerShape(4.dp)),
+            .background(boxColor, RoundedCornerShape(4.dp))
+            .drawBehind {
+                if (char == null) {
+                    val y = size.height / 2
+                    drawLine(lineColor, Offset(14.dp.toPx(), y), Offset(29.dp.toPx(), y), strokeWidth = 1.dp.toPx())
+                }
+            },
         contentAlignment = Alignment.Center,
     ) {
+        if (char == null) return@Box
         // TODO: Figma에는 빈 칸 상태만 있어 입력된 글자 스타일은 임시값
         Text(
             text = char.toString(),

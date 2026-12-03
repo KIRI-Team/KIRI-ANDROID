@@ -20,6 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -77,6 +79,7 @@ internal fun RecordSendMethodSheetContent(
                 )
                 RecordSendMethodRow(
                     icon = R.drawable.ic_record_send,
+                    iconTint = KiriColor.Icon.Secondary,
                     onClick = onKakaoClick,
                     testTag = "record_send_kakao",
                     texts = {
@@ -112,6 +115,8 @@ private fun RecordSendMethodRow(
     onClick: () -> Unit,
     testTag: String,
     texts: @Composable () -> Unit,
+    // 두 가지 색이 섞인 아이콘(메일)은 색을 입히면 뭉개져서 null로 원본 색을 쓴다
+    iconTint: Color? = null,
 ) {
     Box(
         modifier = Modifier
@@ -126,7 +131,12 @@ private fun RecordSendMethodRow(
         Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(48.dp).background(KiriColor.Bg.Primary, CircleShape), contentAlignment = Alignment.Center) {
-                    Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp))
+                    Image(
+                        painterResource(icon),
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp),
+                        colorFilter = iconTint?.let { ColorFilter.tint(it) },
+                    )
                 }
                 texts()
             }
@@ -134,6 +144,7 @@ private fun RecordSendMethodRow(
             Image(
                 painterResource(R.drawable.ic_record_invite_arrow),
                 contentDescription = null,
+                colorFilter = ColorFilter.tint(KiriColor.Icon.Primary),
                 modifier = Modifier.size(24.dp).scale(scaleX = -1f, scaleY = 1f),
             )
         }

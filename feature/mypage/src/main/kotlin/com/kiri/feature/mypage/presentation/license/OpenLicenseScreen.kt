@@ -26,6 +26,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -184,6 +185,7 @@ private fun LicenseRow(
         Image(
             painter = painterResource(R.drawable.ic_mypage_chevron_24),
             contentDescription = null,
+            colorFilter = ColorFilter.tint(KiriColor.Icon.Secondary),
             modifier = Modifier.scale(scaleX = -1f, scaleY = 1f),
         )
     }
@@ -226,7 +228,7 @@ private fun LicenseDialog(
     }
 }
 
-private val captionStyle = TextStyle(
+private val captionStyle: TextStyle get() = TextStyle(
     color = KiriColor.Text.Tertiary,
     fontSize = 12.sp,
     fontWeight = FontWeight.Normal,

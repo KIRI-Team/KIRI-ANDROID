@@ -1,5 +1,6 @@
 package com.kiri.uikit.component
 
+import com.kiri.uikit.color.lightOnlyTint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -39,7 +40,7 @@ fun KiriToast(
                     KiriToastIcon.Send -> R.drawable.kiri_toast_send
                     KiriToastIcon.Poke -> R.drawable.kiri_toast_tap
                     KiriToastIcon.Check -> R.drawable.kiri_toast_check
-                }), null, Modifier.size(24.dp))
+                }), null, Modifier.size(24.dp), colorFilter = lightOnlyTint(KiriColor.Icon.Primary))
             }
             Text(message, Modifier.weight(1f), style = KiriTypography.TitleLarge, color = KiriColor.Text.Strong)
             if (actionLabel != null && onAction != null) {
