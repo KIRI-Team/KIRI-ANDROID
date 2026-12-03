@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 시스템이 다크 모드일 때의 시스템 스플래시·창 바탕색. 다크 KiriColor.Bg.Base 와 같은 값 -->
+    <color name="kiri_splash_background">#FF1A1A1A</color>
+</resources>

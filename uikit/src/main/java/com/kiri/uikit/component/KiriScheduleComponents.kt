@@ -1,5 +1,6 @@
 package com.kiri.uikit.component
 
+import com.kiri.uikit.color.lightOnlyTint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -39,7 +40,7 @@ fun KiriFormSelectRow(label: String, value: String, onClick: () -> Unit, modifie
                 Text(label, style = KiriTypography.BodyMedium, color = KiriColor.Text.Secondary)
                 Text(value, style = KiriTypography.Value, color = KiriColor.Text.Strong)
             }
-            Image(painterResource(R.drawable.kiri_form_back), null, Modifier.size(24.dp).rotate(180f))
+            Image(painterResource(R.drawable.kiri_form_back), null, Modifier.size(24.dp).rotate(180f), colorFilter = lightOnlyTint(KiriColor.Icon.Secondary))
         }
     }
 }
@@ -69,7 +70,7 @@ data class KiriParticipantStatus(val id: String, val name: String, val accepted:
 @Composable
 fun KiriParticipantTooltip(participants: List<KiriParticipantStatus>, modifier: Modifier = Modifier, showStatus: Boolean = true) {
     Box(modifier) {
-    Image(painterResource(R.drawable.kiri_participant_pointer), null, Modifier.offset(x = 11.95.dp).size(38.105.dp, 28.476.dp))
+    Image(painterResource(R.drawable.kiri_participant_pointer), null, Modifier.offset(x = 11.95.dp).size(38.105.dp, 28.476.dp), colorFilter = lightOnlyTint(KiriColor.Bg.Secondary))
     Row(Modifier.padding(top = 16.dp).background(KiriColor.Bg.Secondary, RoundedCornerShape(16.dp)).horizontalScroll(rememberScrollState()).padding(horizontal = 21.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(18.dp)) {
         participants.forEach { participant ->
@@ -78,7 +79,8 @@ fun KiriParticipantTooltip(participants: List<KiriParticipantStatus>, modifier: 
                 val icon = if (participant.accepted) R.drawable.kiri_participant_accepted else R.drawable.kiri_participant_pending
                 val imageUrl = participant.imageUrl
                 if (imageUrl == null) {
-                    Image(painterResource(icon), null, Modifier.size(24.dp))
+                    Image(painterResource(icon), null, Modifier.size(24.dp),
+                        colorFilter = lightOnlyTint(if (participant.accepted) KiriColor.Icon.Primary else KiriColor.Icon.Secondary))
                 } else {
                     // 캐릭터를 불러오는 동안·실패하면 수락·대기 아이콘을 보여준다. 수락하지 않았으면 흐리게 그린다
                     KiriAsyncImage(imageUrl, null, Modifier.size(24.dp).alpha(if (participant.accepted) 1f else 0.4f).testTag("participant_character_${participant.id}"), ContentScale.Fit) {

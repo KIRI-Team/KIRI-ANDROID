@@ -63,6 +63,8 @@ fun OnboardingMainScreen(
                 title = "먼저 둘러보러가기",
                 description = "할 수 있는 미션을 먼저 살펴봐요!",
                 icon = R.drawable.ic_onboarding_home,
+                // 이 아이콘만 원본이 #737473이라 같은 회색을 유지한다
+                iconTint = KiriColor.Text.Disabled,
                 onClick = onBrowseClick,
             )
         }

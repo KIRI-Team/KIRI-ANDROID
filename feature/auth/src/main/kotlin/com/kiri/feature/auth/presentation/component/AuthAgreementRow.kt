@@ -23,13 +23,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.kiri.feature.auth.R
+import com.kiri.uikit.KiriTheme
 import com.kiri.uikit.KiriTypography
+import com.kiri.uikit.color.KiriColor
 import com.kiri.uikit.color.KiriComponentColor
 
 // KIRI/Agreement Row: Type=All(전체동의) / Type=Required(개별 약관)
@@ -88,6 +91,8 @@ fun AuthAgreementRow(
                         if (checked) R.drawable.ic_auth_check_circle_active else R.drawable.ic_auth_check_circle_empty,
                     ),
                     contentDescription = null,
+                    // Figma: 체크 = Icon.Primary, 빈 원 = Border.Default (다크/라이트 모두)
+                    colorFilter = ColorFilter.tint(if (checked) KiriColor.Icon.Primary else KiriColor.Border.Default),
                     modifier = Modifier
                         .wrapContentSize(unbounded = true)
                         .then(if (checked) Modifier else Modifier.testTag("${testTag}_unchecked")),
@@ -109,7 +114,11 @@ fun AuthAgreementRow(
                 color = KiriComponentColor.Input.ContentFilled,
             )
             if (onDetailClick == null) {
-                Image(painter = painterResource(R.drawable.ic_auth_chevron_right), contentDescription = null)
+                Image(
+                    painter = painterResource(R.drawable.ic_auth_chevron_right),
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(KiriColor.Icon.Secondary),
+                )
             }
         }
         if (onDetailClick != null) {
@@ -125,6 +134,7 @@ fun AuthAgreementRow(
                 Image(
                     painter = painterResource(R.drawable.ic_auth_chevron_right),
                     contentDescription = "약관 상세 보기",
+                    colorFilter = ColorFilter.tint(KiriColor.Icon.Secondary),
                 )
             }
         }
@@ -143,5 +153,13 @@ private fun AuthAgreementRowPreview() {
             onCheckedChange = {},
             onDetailClick = {},
         )
+    }
+}
+
+@Preview(backgroundColor = 0xFFFFFFFE, showBackground = true)
+@Composable
+private fun AuthAgreementRowLightPreview() {
+    KiriTheme(darkTheme = false) {
+        AuthAgreementRowPreview()
     }
 }

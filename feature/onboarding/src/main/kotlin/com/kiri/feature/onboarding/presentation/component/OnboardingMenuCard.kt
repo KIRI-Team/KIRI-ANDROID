@@ -22,6 +22,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +42,7 @@ fun OnboardingMenuCard(
     icon: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    iconTint: Color = KiriColor.Icon.Secondary,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
@@ -61,7 +64,12 @@ fun OnboardingMenuCard(
                 .background(KiriColor.Bg.Primary, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Image(painter = painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp))
+            Image(
+                painter = painterResource(icon),
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                colorFilter = ColorFilter.tint(iconTint),
+            )
         }
         Column(
             modifier = Modifier
@@ -93,6 +101,7 @@ fun OnboardingMenuCard(
         Image(
             painter = painterResource(R.drawable.ic_onboarding_arrow_right),
             contentDescription = null,
+            colorFilter = ColorFilter.tint(KiriColor.Icon.Primary),
         )
     }
 }

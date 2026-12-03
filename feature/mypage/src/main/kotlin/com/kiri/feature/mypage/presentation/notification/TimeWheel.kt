@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -133,7 +134,11 @@ internal fun TimeWheel(
             Spacer(Modifier.width(2.dp))
             Text(text = unit, style = WheelTextStyle)
             Spacer(Modifier.width(6.dp))
-            Image(painter = painterResource(R.drawable.ic_mypage_time_updown), contentDescription = null)
+            Image(
+                painter = painterResource(R.drawable.ic_mypage_time_updown),
+                contentDescription = null,
+                colorFilter = ColorFilter.tint(KiriColor.Border.Default),
+            )
         }
     }
 }
@@ -164,7 +169,7 @@ internal fun wheelStartIndex(value: Int, count: Int): Int = (LOOPS / 2) * count 
 
 private fun twoDigits(value: Int) = value.toString().padStart(2, '0')
 
-private val WheelTextStyle = TextStyle(
+private val WheelTextStyle: TextStyle get() = TextStyle(
     color = KiriColor.Text.Primary,
     fontSize = 14.sp,
     fontWeight = FontWeight.Normal,

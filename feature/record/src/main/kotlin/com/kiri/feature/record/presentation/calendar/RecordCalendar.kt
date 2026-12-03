@@ -1,5 +1,7 @@
 package com.kiri.feature.record.presentation.calendar
 
+import androidx.compose.ui.graphics.ColorFilter
+import com.kiri.uikit.color.KiriColorMode
 import com.kiri.uikit.component.LocalKiriBottomBarInset
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -69,6 +71,8 @@ internal fun RecordCalendar(
                             painterResource(R.drawable.record_notice_dot),
                             null,
                             Modifier.size(6.dp),
+                            // 라이트: Figma 11520:11650 #94DF4C
+                            colorFilter = if (KiriColorMode.isLight) ColorFilter.tint(KiriColor.Primary.Default) else null,
                         )
                     }
                 }
@@ -78,6 +82,8 @@ internal fun RecordCalendar(
                         painterResource(R.drawable.record_month_arrows),
                         null,
                         Modifier.size(32.dp, 16.dp),
+                        // 라이트: Figma 11520:11651 #1A1A1A
+                        colorFilter = if (KiriColorMode.isLight) ColorFilter.tint(KiriColor.Icon.Primary) else null,
                     )
                     Row(Modifier.fillMaxSize()) {
                         Box(

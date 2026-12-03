@@ -1,12 +1,15 @@
 package com.kiri.app
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.lifecycleScope
 import com.kiri.app.navigation.KiriApp
 import com.kiri.app.push.NotificationPermissionPromptEnabled
@@ -16,6 +19,7 @@ import com.kiri.domain.schedule.model.ScheduleInviteLink
 import com.kiri.domain.auth.repository.AuthRepository
 import com.kiri.domain.invite.repository.PendingInviteRepository
 import com.kiri.uikit.KiriTheme
+import com.kiri.uikit.color.KiriColorMode
 import com.kiri.uikit.permission.LocalNotificationPermissionPromptEnabled
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -40,22 +44,38 @@ class MainActivity : ComponentActivity() {
     var notificationPermissionPromptEnabled: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // 화면 배경이 상태바/내비게이션 바 뒤까지 이어지도록 하고, 어두운 배경에 맞춰 바 아이콘은 밝게 표시한다
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-        )
+        // 화면 배경이 상태바/내비게이션 바 뒤까지 이어지도록 한다. 바 아이콘은 시스템 테마에 맞춰 시작한다
+        applySystemBarStyle(isLight = !isSystemNightMode())
         super.onCreate(savedInstanceState)
         setContent {
             androidx.compose.runtime.CompositionLocalProvider(
                 com.kiri.uikit.LocalKiriClock provides clock,
                 LocalNotificationPermissionPromptEnabled provides notificationPermissionPromptEnabled,
             ) {
-                KiriTheme { com.kiri.app.navigation.SessionStartup(isLoggedIn = authRepository.isLoggedIn) }
+                // 시스템 설정(라이트/다크)을 따른다. 설정을 바꾸면 화면이 다시 그려지며 색이 바뀐다
+                KiriTheme(darkTheme = isSystemInDarkTheme()) {
+                    // 라이트 모드면 밝은 배경에 맞춰 바 아이콘을 어둡게 바꾼다
+                    val isLight = KiriColorMode.isLight
+                    LaunchedEffect(isLight) { applySystemBarStyle(isLight) }
+                    com.kiri.app.navigation.SessionStartup(isLoggedIn = authRepository.isLoggedIn)
+                }
             }
         }
         // 화면 회전 등으로 다시 만들어질 때는 같은 링크를 다시 저장하지 않는다
         if (savedInstanceState == null) handleLink(intent)
+    }
+
+    private fun isSystemNightMode(): Boolean =
+        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    // 다크: 어두운 배경 + 밝은 아이콘, 라이트: 밝은 배경 + 어두운 아이콘. 바 배경은 둘 다 투명하다
+    private fun applySystemBarStyle(isLight: Boolean) {
+        val style = if (isLight) {
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        } else {
+            SystemBarStyle.dark(Color.TRANSPARENT)
+        }
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
 
     override fun onNewIntent(intent: Intent) {

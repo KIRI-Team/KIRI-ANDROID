@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -93,6 +94,7 @@ internal fun RecordItemOptionSheetContent(
             Spacer(Modifier.height(20.dp))
             RecordOptionRow(
                 icon = R.drawable.ic_record_check_circle,
+                iconTint = KiriColor.Icon.Secondary,
                 text = scheduleLabel,
                 textColor = KiriColor.Text.Strong,
                 onClick = onScheduleClick,
@@ -104,6 +106,7 @@ internal fun RecordItemOptionSheetContent(
             Spacer(Modifier.height(19.dp))
             RecordOptionRow(
                 icon = R.drawable.ic_record_delete,
+                iconTint = KiriColor.Status.Error,
                 text = "삭제하기",
                 textColor = KiriColor.Status.Error,
                 onClick = onDeleteClick,
@@ -132,6 +135,7 @@ private val ThumbnailShape = RoundedCornerShape(9.56.dp)
 @Composable
 private fun RecordOptionRow(
     icon: Int,
+    iconTint: Color,
     text: String,
     textColor: Color,
     onClick: () -> Unit,
@@ -146,13 +150,18 @@ private fun RecordOptionRow(
             .testTag(testTag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(32.dp))
+        Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(32.dp), colorFilter = ColorFilter.tint(iconTint))
         Spacer(Modifier.width(8.dp))
         Text(text, color = textColor, style = KiriDetailTypography.Title)
         Spacer(Modifier.weight(1f))
         Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
             // 뒤로 아이콘을 좌우로 뒤집어 오른쪽 화살표로 쓴다
-            Image(painterResource(R.drawable.ic_record_back), contentDescription = null, modifier = Modifier.scale(scaleX = -1f, scaleY = 1f))
+            Image(
+                painterResource(R.drawable.ic_record_back),
+                contentDescription = null,
+                modifier = Modifier.scale(scaleX = -1f, scaleY = 1f),
+                colorFilter = ColorFilter.tint(KiriColor.Border.Strong),
+            )
         }
     }
 }

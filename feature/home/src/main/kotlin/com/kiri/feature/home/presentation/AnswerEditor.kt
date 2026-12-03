@@ -1,5 +1,6 @@
 package com.kiri.feature.home.presentation
 
+import com.kiri.uikit.color.KiriColorMode
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -25,11 +26,12 @@ import com.kiri.uikit.color.KiriComponentColor
 import com.kiri.uikit.component.KiriAnswerPopup
 import com.kiri.uikit.component.KiriAppBar
 
-internal val HomeBackground = KiriColor.Bg.Base
-internal val HomeCard = KiriColor.Bg.Primary
-internal val HomeAccent = KiriColor.Primary.Default
-internal val HomeStrong = KiriColor.Text.Strong
-internal val HomeSecondary = KiriColor.Text.Secondary
+// 테마(라이트/다크)가 바뀌면 새 색을 읽도록 값을 고정하지 않고 읽을 때마다 가져온다
+internal val HomeBackground: Color get() = KiriColor.Bg.Base
+internal val HomeCard: Color get() = KiriColor.Bg.Primary
+internal val HomeAccent: Color get() = KiriColor.Primary.Default
+internal val HomeStrong: Color get() = KiriColor.Text.Strong
+internal val HomeSecondary: Color get() = KiriColor.Text.Secondary
 
 /** The host already provides system insets. IME padding keeps submission reachable. */
 @Composable
@@ -51,7 +53,7 @@ internal fun AnswerEditor(
             Spacer(Modifier.height(12.dp))
             Text(question, color = HomeStrong, fontSize = 28.sp, lineHeight = 39.sp)
             Spacer(Modifier.height(8.dp))
-            Text("오늘의 질문에 답변해주세요!", color = HomeSecondary, fontSize = 16.sp)
+            Text("오늘의 질문에 답변해주세요!", color = if (KiriColorMode.isLight) KiriColor.Text.Primary else HomeSecondary, fontSize = 16.sp)
             Spacer(Modifier.height(36.dp))
             TextField(
                 value = draft, onValueChange = { onChange(it.limitQuestionAnswerLength()) }, enabled = !busy,
@@ -75,7 +77,10 @@ internal fun AnswerEditor(
             onClick = onSave, enabled = draft.isNotBlank() && draft.hasValidQuestionAnswerLength() && !busy,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp).heightIn(min = 54.dp),
             shape = RoundedCornerShape(30.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = HomeAccent, contentColor = HomeBackground,
+            // 라이트: Figma 답변 제출 버튼 #94DF4C / #1A1A1A, 비활성 #EEEEED / #737473
+            colors = if (KiriColorMode.isLight) ButtonDefaults.buttonColors(containerColor = HomeAccent, contentColor = KiriColor.Text.Primary,
+                disabledContainerColor = KiriColor.Bg.Secondary, disabledContentColor = KiriColor.Text.Disabled)
+            else ButtonDefaults.buttonColors(containerColor = HomeAccent, contentColor = HomeBackground,
                 disabledContainerColor = HomeCard, disabledContentColor = HomeSecondary),
         ) { Text(if (busy) "저장 중…" else "답변 제출", fontWeight = FontWeight.SemiBold) }
     }

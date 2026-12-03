@@ -1,5 +1,7 @@
 package com.kiri.uikit.component
 
+import com.kiri.uikit.color.KiriColorMode
+import com.kiri.uikit.color.lightOnlyTint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -125,7 +127,7 @@ fun KiriMemberAvatar(answered: Boolean, role: String? = null, showAddBadge: Bool
     Box(
         modifier
             .size(44.dp)
-            .then(if (showAddBadge && !answered) Modifier else Modifier.border(1.dp, if (answered) KiriColor.Text.Accent else KiriColor.Border.Default, CircleShape))
+            .then(if (showAddBadge && !answered) Modifier else Modifier.border(1.dp, if (answered) KiriColor.Primary.Default else KiriColor.Border.Default, CircleShape))
             .semantics { stateDescription = if (answered) "답변 완료" else "미답변" },
         contentAlignment = Alignment.Center,
     ) {
@@ -203,7 +205,7 @@ fun KiriTooltip(
             ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (unanswered) 2.dp else 12.dp)) {
                     Text(title, color = KiriColor.Text.Secondary, style = if (unanswered) com.kiri.uikit.KiriTypography.TitleLarge.copy(letterSpacing = (-0.72).sp) else KiriDetailTypography.Title, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(answer, color = if (unanswered) KiriColor.Text.Disabled else KiriColor.Text.Strong, style = if (unanswered) com.kiri.uikit.KiriTypography.Value.copy(letterSpacing = (-0.8).sp) else com.kiri.uikit.KiriTypography.Value, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(answer, color = if (unanswered) if (KiriColorMode.isLight) KiriColor.Text.Tertiary else KiriColor.Text.Disabled else KiriColor.Text.Strong, style = if (unanswered) com.kiri.uikit.KiriTypography.Value.copy(letterSpacing = (-0.8).sp) else com.kiri.uikit.KiriTypography.Value, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 if (showAction) {
                     Spacer(Modifier.width(12.dp))
@@ -218,7 +220,7 @@ fun KiriTooltip(
                                 alpha = if (actionEnabled) 1f else 0.45f,
                             )
                         }
-                        Text("콕 찌르기", color = if (actionEnabled) KiriColor.Text.Accent else KiriColor.Text.Disabled, fontSize = 12.sp)
+                        Text("콕 찌르기", color = if (actionEnabled) KiriColor.Text.Accent else if (KiriColorMode.isLight) KiriColor.Text.Tertiary else KiriColor.Text.Disabled, fontSize = 12.sp)
                     }
                 }
             }
@@ -270,8 +272,9 @@ fun KiriMissionCard(
                 Button(
                     onClick = onPlacesClick,
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                        containerColor = KiriColor.Bg.Tertiary,
-                        contentColor = KiriColor.Text.Secondary,
+                        // 라이트: Figma 미션 완료 버튼 #EEEEED / #000000
+                        containerColor = if (KiriColorMode.isLight) KiriColor.Bg.Secondary else KiriColor.Bg.Tertiary,
+                        contentColor = if (KiriColorMode.isLight) KiriColor.Text.Strong else KiriColor.Text.Secondary,
                     ),
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("오늘의 추억 기록하러가기") }
@@ -349,7 +352,7 @@ fun KiriPlaceCard(
                     rating?.let {
                         Surface(color = KiriColor.Bg.Tertiary, shape = RoundedCornerShape(100.dp)) {
                             Row(Modifier.padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Image(painterResource(R.drawable.kiri_star_small), null, Modifier.size(12.dp))
+                                Image(painterResource(R.drawable.kiri_star_small), null, Modifier.size(12.dp), colorFilter = lightOnlyTint(KiriColor.Icon.Secondary))
                                 Spacer(Modifier.width(4.dp)); Text(it, color = KiriColor.Text.Tertiary, style = KiriDetailTypography.Small.copy(fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 17.sp, letterSpacing = (-0.48).sp))
                             }
                         }
@@ -391,6 +394,6 @@ fun KiriContentCard(modifier: Modifier = Modifier, content: @Composable BoxScope
 @Composable
 fun KiriCardFlipButton(description: String, onFlip: () -> Unit, modifier: Modifier = Modifier, iconModifier: Modifier = Modifier) {
     Box(modifier.size(24.dp).testTag("home_card_flip").clickable(role = Role.Button, onClick = onFlip), contentAlignment = Alignment.TopEnd) {
-        Image(painterResource(R.drawable.kiri_card_flip), description, Modifier.size(18.dp).then(iconModifier))
+        Image(painterResource(R.drawable.kiri_card_flip), description, Modifier.size(18.dp).then(iconModifier), colorFilter = lightOnlyTint(KiriColor.Icon.Secondary))
     }
 }

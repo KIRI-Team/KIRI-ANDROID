@@ -1,5 +1,6 @@
 package com.kiri.feature.home.presentation
 
+import com.kiri.uikit.color.KiriColorMode
 import com.kiri.uikit.component.LocalKiriBottomBarInset
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -243,7 +244,8 @@ fun HomeScreen(
                 Box(
                     Modifier.fillMaxSize()
                         .zIndex(3f)
-                        .background(KiriColor.State.Overlay)
+                        // 라이트는 Figma 콕 찌르기 화면처럼 흰색 70% 로 덮는다
+                        .background(if (KiriColorMode.isLight) KiriColor.Bg.Base.copy(alpha = .7f) else KiriColor.State.Overlay)
                         .clickable { onEvent(HomeUiEvent.MemberDismissed) }
                 )
                 MemberAnswerToast(

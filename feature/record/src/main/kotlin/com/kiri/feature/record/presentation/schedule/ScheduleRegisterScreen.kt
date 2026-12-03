@@ -1,5 +1,6 @@
 package com.kiri.feature.record.presentation.schedule
 
+import com.kiri.uikit.color.KiriColorMode
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -282,6 +284,7 @@ private fun ScheduleFormSelectRow(
             Image(
                 painter = painterResource(R.drawable.ic_record_form_arrow),
                 contentDescription = null,
+                colorFilter = ColorFilter.tint(if (KiriColorMode.isLight) KiriColor.Icon.Secondary else KiriColor.Border.Strong),
                 modifier = Modifier.scale(scaleX = -1f, scaleY = 1f),
             )
         }

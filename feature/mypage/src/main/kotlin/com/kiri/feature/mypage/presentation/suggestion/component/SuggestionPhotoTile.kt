@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -57,7 +58,11 @@ fun SuggestionPhotoAddTile(
             .testTag("suggestion_photo_add"),
         contentAlignment = Alignment.Center,
     ) {
-        Image(painter = painterResource(R.drawable.ic_mypage_plus), contentDescription = null)
+        Image(
+            painter = painterResource(R.drawable.ic_mypage_plus),
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(KiriColor.Icon.Secondary),
+        )
     }
 }
 

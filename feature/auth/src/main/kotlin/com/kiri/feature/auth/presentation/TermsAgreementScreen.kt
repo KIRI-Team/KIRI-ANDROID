@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.kiri.domain.term.model.Term
 import com.kiri.feature.auth.presentation.component.AuthAgreementRow
 import com.kiri.feature.auth.presentation.component.AuthAgreementRowType
+import com.kiri.uikit.KiriTheme
 import com.kiri.uikit.KiriTypography
 import com.kiri.uikit.color.KiriColor
 import com.kiri.uikit.component.KiriButton
@@ -175,4 +176,13 @@ private fun TermsAgreementScreenPreview() {
         onAgreeClick = {},
         onBackClick = {},
     )
+}
+
+// Figma 온보딩/약관동의 라이트 모드 (11520:9939)
+@Preview(showSystemUi = true)
+@Composable
+private fun TermsAgreementScreenLightPreview() {
+    KiriTheme(darkTheme = false) {
+        TermsAgreementScreenPreview()
+    }
 }

@@ -1,5 +1,6 @@
 package com.kiri.feature.record.presentation
 
+import com.kiri.uikit.color.lightOnlyTint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -278,7 +279,7 @@ fun ServerScheduleDetailScreen(
                 )
             },
         suggestionIcon = {
-            Image(painterResource(R.drawable.record_calendar_umbrella), null, Modifier.size(24.dp))
+            Image(painterResource(R.drawable.record_calendar_umbrella), null, Modifier.size(24.dp), colorFilter = lightOnlyTint(KiriColor.Icon.Primary))
         },
         nearbyImageRes = R.drawable.record_calendar_nearby,
         onNearbyMission = onNearbyMission,

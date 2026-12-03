@@ -1,5 +1,6 @@
 package com.kiri.feature.detail.presentation
 
+import com.kiri.uikit.color.lightOnlyTint
 import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -425,6 +426,7 @@ private fun DetailHeader(
                                             ),
                                             "참여",
                                             Modifier.size(22.dp),
+                                            colorFilter = lightOnlyTint(KiriColor.Icon.Secondary),
                                         )
                                     }
                                 else

@@ -1,5 +1,6 @@
 package com.kiri.feature.home.presentation
 
+import com.kiri.uikit.color.lightOnlyTint
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -44,6 +45,7 @@ internal fun TopBar(name: String, onNotifications: () -> Unit) {
                     painterResource(UiR.drawable.kiri_notifications),
                     "알림",
                     Modifier.size(width = 20.dp, height = 17.5.dp),
+                    colorFilter = lightOnlyTint(KiriColor.Icon.Primary),
                 )
             }
         },

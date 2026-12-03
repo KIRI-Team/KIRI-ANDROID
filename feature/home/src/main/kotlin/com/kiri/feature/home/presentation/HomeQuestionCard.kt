@@ -1,5 +1,6 @@
 package com.kiri.feature.home.presentation
 
+import com.kiri.uikit.color.KiriColorMode
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -149,7 +150,7 @@ private fun QuestionCardContent(home: FamilyHome, onFlip: () -> Unit, flipIconMo
             "A. ${answer ?: "답변미완료"}",
             Modifier.fillMaxWidth(),
             textAlign = androidx.compose.ui.text.style.TextAlign.End,
-            color = if (answer == null) KiriColor.Text.Disabled else KiriColor.Text.Accent,
+            color = if (answer == null) if (KiriColorMode.isLight) KiriColor.Text.Tertiary else KiriColor.Text.Disabled else KiriColor.Text.Accent,
             style = com.kiri.uikit.component.KiriDetailTypography.Title,
         )
     }

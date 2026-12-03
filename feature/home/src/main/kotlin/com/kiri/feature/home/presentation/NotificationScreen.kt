@@ -1,5 +1,7 @@
 package com.kiri.feature.home.presentation
 
+import com.kiri.uikit.color.KiriColorMode
+import com.kiri.uikit.color.lightOnlyTint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -178,7 +180,9 @@ fun NotificationScreen(
 
 @Composable
 private fun NotificationRow(item: FamilyNotification, enabled: Boolean, onClick: () -> Unit) {
-    val bodyColor = if (item.read) KiriColor.Text.Disabled else KiriColor.Text.Tertiary
+    // 읽은 알림: 다크 Text.Disabled, 라이트 Figma #595A59
+    val readColor = if (KiriColorMode.isLight) KiriColor.Text.Tertiary else KiriColor.Text.Disabled
+    val bodyColor = if (item.read) readColor else KiriColor.Text.Tertiary
     Column(
         Modifier.fillMaxWidth()
             .clickable(enabled = enabled, onClick = onClick)
@@ -202,7 +206,7 @@ private fun NotificationRow(item: FamilyNotification, enabled: Boolean, onClick:
             Text(
                 item.title,
                 Modifier.weight(1f, fill = false),
-                color = if (item.read) KiriColor.Text.Disabled else KiriColor.Text.Strong,
+                color = if (item.read) readColor else KiriColor.Text.Strong,
                 style = KiriDetailTypography.Title,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -213,6 +217,7 @@ private fun NotificationRow(item: FamilyNotification, enabled: Boolean, onClick:
                     painterResource(R.drawable.notification_invite_envelope),
                     null,
                     Modifier.size(width = 21.744.dp, height = 11.268.dp),
+                    colorFilter = lightOnlyTint(KiriColor.Text.Accent),
                 )
             }
         }

@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -131,7 +132,12 @@ internal fun ScheduleAcceptSheetContent(
 @Composable
 private fun AcceptInfo(icon: Int, text: String, gap: Int) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gap.dp)) {
-        Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp))
+        Image(
+            painterResource(icon),
+            contentDescription = null,
+            modifier = Modifier.size(24.dp),
+            colorFilter = ColorFilter.tint(KiriColor.Icon.Secondary),
+        )
         Text(text, color = KiriColor.Text.Secondary, style = BodyMedium)
     }
 }

@@ -1,5 +1,6 @@
 package com.kiri.feature.mypage.presentation.common
 
+import com.kiri.uikit.color.KiriColorMode
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -35,7 +36,7 @@ fun MypageToggle(
         modifier = modifier
             .size(width = 42.dp, height = 24.dp)
             .alpha(if (enabled) 1f else DISABLED_ALPHA)
-            .background(KiriColor.Bg.Primary, RoundedCornerShape(12.dp))
+            .background(if (KiriColorMode.isLight && checked) KiriColor.Icon.Accent else KiriColor.Bg.Primary, RoundedCornerShape(12.dp))
             .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
             .padding(3.dp)
             .testTag(testTag),

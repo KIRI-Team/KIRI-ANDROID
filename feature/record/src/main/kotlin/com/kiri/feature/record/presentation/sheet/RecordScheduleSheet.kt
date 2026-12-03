@@ -1,5 +1,6 @@
 package com.kiri.feature.record.presentation.sheet
 
+import com.kiri.uikit.color.KiriColorMode
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -30,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -156,6 +158,7 @@ private fun RecordMonthArrow(description: String, mirrored: Boolean, testTag: St
     Image(
         painter = painterResource(R.drawable.ic_record_calendar_arrow),
         contentDescription = description,
+        colorFilter = ColorFilter.tint(KiriColor.Icon.Strong),
         modifier = Modifier
             .size(28.dp)
             .clickable(role = Role.Button, onClick = onClick)
@@ -179,7 +182,7 @@ private fun RecordCalendar(
                 Text(
                     text = label,
                     modifier = Modifier.width(CellSize).padding(vertical = 2.dp),
-                    color = KiriColor.Text.Disabled,
+                    color = if (KiriColorMode.isLight) KiriColor.Text.Tertiary else KiriColor.Text.Disabled,
                     textAlign = TextAlign.Center,
                     style = TextStyle(fontFamily = KiriPretendard, fontWeight = FontWeight.Medium, fontSize = 10.sp, letterSpacing = (-0.4).sp),
                 )

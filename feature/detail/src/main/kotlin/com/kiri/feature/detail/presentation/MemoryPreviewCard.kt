@@ -1,5 +1,6 @@
 package com.kiri.feature.detail.presentation
 
+import com.kiri.uikit.color.lightOnlyTint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -35,10 +36,10 @@ fun MemoryPhoto(uri: String, modifier: Modifier = Modifier, contentDescription: 
 internal fun MemoryPreviewCard(memory: MemoryDraft, author: String, onEdit: () -> Unit) {
     Column(Modifier.fillMaxWidth().background(KiriColor.Bg.Primary, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 24.dp).testTag("local_memory_preview")) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Image(painterResource(R.drawable.memory_card_avatar), null, Modifier.size(36.dp))
+            Image(painterResource(R.drawable.memory_card_avatar), null, Modifier.size(36.dp), colorFilter = lightOnlyTint(KiriColor.Bg.Base))
             Text("$author I 나", Modifier.weight(1f).padding(start = 14.dp), color = KiriColor.Text.Primary, style = KiriDetailTypography.Body)
             Row(Modifier.clickable(onClick = onEdit).testTag("edit_memory"), verticalAlignment = Alignment.CenterVertically) {
-                Image(painterResource(R.drawable.memory_edit), null, Modifier.size(24.dp))
+                Image(painterResource(R.drawable.memory_edit), null, Modifier.size(24.dp), colorFilter = lightOnlyTint(KiriColor.Icon.Secondary))
                 Text("수정하기", color = KiriColor.Text.Secondary, style = KiriDetailTypography.Small)
             }
         }

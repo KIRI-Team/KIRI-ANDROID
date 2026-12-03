@@ -181,7 +181,7 @@ private fun BulletSection(
     }
 }
 
-private val bulletStyle = TextStyle(
+private val bulletStyle: TextStyle get() = TextStyle(
     color = KiriColor.Text.Primary,
     fontSize = 16.sp,
     fontWeight = FontWeight.Normal,

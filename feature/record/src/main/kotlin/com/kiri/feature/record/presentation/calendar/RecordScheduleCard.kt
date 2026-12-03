@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
@@ -18,6 +19,7 @@ import com.kiri.domain.schedule.model.UpcomingScheduleType
 import com.kiri.feature.record.R
 import com.kiri.feature.record.model.*
 import com.kiri.uikit.color.KiriColor
+import com.kiri.uikit.color.KiriColorMode
 import com.kiri.uikit.component.KiriDetailTypography
 import java.time.format.DateTimeFormatter
 
@@ -69,7 +71,13 @@ internal fun ScheduleCard(schedule: UpcomingSchedule, onOpen: () -> Unit) {
             }
             // 점 세 개는 디자인 요소다. 누르는 동작은 없고, 카드 어디를 눌러도 약속 상세가 열린다
             Box(Modifier.size(24.dp).testTag("record_schedule_more_${schedule.id}"), contentAlignment = Alignment.Center) {
-                Image(painterResource(R.drawable.record_more), null, Modifier.size(10.dp, 2.dp))
+                Image(
+                    painterResource(R.drawable.record_more),
+                    null,
+                    Modifier.size(10.dp, 2.dp),
+                    // 라이트: Figma 11520:11634 의 점 색(#FFFFFE)을 그대로 따른다
+                    colorFilter = if (KiriColorMode.isLight) ColorFilter.tint(KiriColor.Bg.Base) else null,
+                )
             }
         }
     }
