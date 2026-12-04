@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.*
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -33,6 +34,9 @@ fun HomeScreen(
     onRecommendationVisible: (String) -> Unit = {},
 ) {
     val home = state.home
+    val question = home?.question
+    var revealedQuestion by rememberSaveable(home?.familyId, home?.question?.id) { mutableStateOf(false) }
+    var showingDrawResult by rememberSaveable(home?.familyId, home?.question?.id) { mutableStateOf(false) }
     val onDestination: (HomeUiDestination) -> Unit = { onEvent(HomeUiEvent.DestinationClicked(it)) }
     val onMissionClick: (String) -> Unit = { onEvent(HomeUiEvent.MissionClicked(it)) }
     val onScheduleClick: (String) -> Unit = { onEvent(HomeUiEvent.ScheduleClicked(it)) }
@@ -82,6 +86,9 @@ fun HomeScreen(
     androidx.activity.compose.BackHandler(enabled = state.tutorialStep != null) {
         onEvent(HomeUiEvent.TutorialDismissed)
     }
+    androidx.activity.compose.BackHandler(enabled = showingDrawResult && !state.editing) {
+        showingDrawResult = false
+    }
     var pullDistance by remember { mutableFloatStateOf(0f) }
     val refreshConnection =
         remember(state.loading, state.busy) {
@@ -126,6 +133,19 @@ fun HomeScreen(
                     { onEvent(HomeUiEvent.BackClicked) },
                 )
             }
+        } else if (showingDrawResult && home != null && question != null) {
+            HomeQuestionDrawResult(
+                familyName = home.familyName.orEmpty(),
+                question = question.text,
+                hasAnswer = !home.answers[home.currentUserId].isNullOrBlank(),
+                onNotifications = { onDestination(HomeUiDestination.Notifications) },
+                onAnswer = {
+                    showingDrawResult = false
+                    if (home.answers[home.currentUserId].isNullOrBlank()) {
+                        onEvent(HomeUiEvent.AnswerEditClicked)
+                    }
+                },
+            )
         } else {
             Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(scrollState)) {
                 TopBar(home?.familyName ?: "둘러보기") {
@@ -159,6 +179,20 @@ fun HomeScreen(
                             )
                         }
                         else -> {
+                            HomeRebrandOverview(
+                                answeredToday = !home.answers[home.currentUserId].isNullOrBlank(),
+                                completedMeetings = home.schedules.count { it.status == ScheduleStatus.COMPLETED },
+                                bucketCount = state.bucketPreview?.savers?.sumOf { it.bucketCount },
+                            )
+                            if (home.question != null) {
+                                HomeQuestionDraw(
+                                    drawn = revealedQuestion || !home.answers[home.currentUserId].isNullOrBlank(),
+                                    onDraw = {
+                                        revealedQuestion = true
+                                        showingDrawResult = true
+                                    },
+                                )
+                            }
                             val responseSchedules =
                                 home.schedules.filter {
                                     it.status == ScheduleStatus.PENDING_RESPONSE ||
@@ -219,6 +253,10 @@ fun HomeScreen(
                                 onCardVisible = onRecommendationVisible,
                                 onRetry = { onEvent(HomeUiEvent.RetryClicked) },
                             )
+                            (state.recommendationFeed?.recommendations ?: home.recommendations)
+                                .firstNotNullOfOrNull { it.description.takeIf(String::isNotBlank) }
+                                ?.let { HomeRecommendationReason(it) }
+                            HomeBucketPreview(state.bucketPreview, state.bucketPreviewFailed, onMissionClick)
                         }
                     }
                     RecommendationSection(
