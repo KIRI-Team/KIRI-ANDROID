@@ -34,6 +34,7 @@ fun HomeScreen(
     onRecommendationVisible: (String) -> Unit = {},
 ) {
     val home = state.home
+    val question = home?.question
     var revealedQuestion by rememberSaveable(home?.familyId, home?.question?.id) { mutableStateOf(false) }
     var showingDrawResult by rememberSaveable(home?.familyId, home?.question?.id) { mutableStateOf(false) }
     val onDestination: (HomeUiDestination) -> Unit = { onEvent(HomeUiEvent.DestinationClicked(it)) }
@@ -132,10 +133,10 @@ fun HomeScreen(
                     { onEvent(HomeUiEvent.BackClicked) },
                 )
             }
-        } else if (showingDrawResult && home?.question != null) {
+        } else if (showingDrawResult && home != null && question != null) {
             HomeQuestionDrawResult(
                 familyName = home.familyName.orEmpty(),
-                question = home.question.text,
+                question = question.text,
                 hasAnswer = !home.answers[home.currentUserId].isNullOrBlank(),
                 onNotifications = { onDestination(HomeUiDestination.Notifications) },
                 onAnswer = {
