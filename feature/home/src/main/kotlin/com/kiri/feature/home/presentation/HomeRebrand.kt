@@ -20,6 +20,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kiri.domain.bucket.model.BucketItemPage
+import com.kiri.domain.bucket.model.BucketItemStatus
 import com.kiri.feature.home.R
 import com.kiri.uikit.color.KiriColor
 import com.kiri.uikit.color.KiriColorMode
@@ -33,7 +35,7 @@ private val greenText: Color
     @Composable get() = if (KiriColorMode.isLight) DeepGreen else AccentGreen
 
 @Composable
-internal fun HomeRebrandOverview(answeredToday: Boolean, completedMeetings: Int) {
+internal fun HomeRebrandOverview(answeredToday: Boolean, completedMeetings: Int?, bucketCount: Int?) {
     Row(
         Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -78,8 +80,8 @@ internal fun HomeRebrandOverview(answeredToday: Boolean, completedMeetings: Int)
     )
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         HomePiece("질문카드", if (answeredToday) "오늘 +1" else "오늘", R.drawable.home_rebrand_question_icon, Modifier.weight(1f))
-        HomePiece("버킷", "—", R.drawable.home_rebrand_bucket_icon, Modifier.weight(1f))
-        HomePiece("만남 기록", completedMeetings.toString(), R.drawable.home_rebrand_collected, Modifier.weight(1f))
+        HomePiece("버킷", bucketCount?.toString() ?: "—", R.drawable.home_rebrand_bucket_icon, Modifier.weight(1f))
+        HomePiece("만남 기록", completedMeetings?.toString() ?: "—", R.drawable.home_rebrand_collected, Modifier.weight(1f))
     }
 }
 
@@ -227,6 +229,69 @@ internal fun HomeQuestionDrawResult(
             )
             Spacer(Modifier.navigationBarsPadding())
         }
+    }
+}
+
+@Composable
+internal fun HomeBucketPreview(
+    page: BucketItemPage?,
+    loadFailed: Boolean,
+    onMissionClick: (String) -> Unit,
+) {
+    Text(
+        "가족 버킷리스트",
+        Modifier.padding(top = 26.dp, bottom = 12.dp),
+        color = KiriColor.Text.Strong,
+        fontWeight = FontWeight.SemiBold,
+    )
+    if (page == null || page.items.isEmpty()) {
+        Text(
+            when {
+                loadFailed -> "버킷리스트를 불러오지 못했어요."
+                page == null -> "버킷리스트를 불러오는 중이에요."
+                else -> "가족이 담은 미션이 아직 없어요."
+            },
+            Modifier.fillMaxWidth().background(KiriColor.Bg.Primary, PanelShape).padding(14.dp),
+            color = KiriColor.Text.Secondary,
+            fontSize = 13.sp,
+        )
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        page?.items?.take(3)?.forEach { item ->
+            val label = when (item.status) {
+                BucketItemStatus.SCHEDULED -> "일정 확정"
+                BucketItemStatus.COMPLETED -> "완료"
+                else -> null
+            }
+            androidx.compose.material3.Card(
+                onClick = { onMissionClick(item.missionId.toString()) },
+                modifier = Modifier.fillMaxWidth(),
+                shape = PanelShape,
+                colors = androidx.compose.material3.CardDefaults.cardColors(KiriColor.Bg.Primary),
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(item.title, color = KiriColor.Text.Strong, fontWeight = FontWeight.SemiBold)
+                        Text("${item.saverNickname}님이 담았어요", color = KiriColor.Text.Secondary, fontSize = 12.sp)
+                    }
+                    label?.let { Text(it, color = greenText, fontSize = 12.sp) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun HomeRecommendationReason(reason: String) {
+    Column(
+        Modifier.fillMaxWidth().padding(top = 12.dp).background(KiriColor.Bg.Primary, PanelShape).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text("이렇게 추천했어요", color = greenText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+        Text(reason, color = KiriColor.Text.Primary, fontSize = 13.sp)
     }
 }
 

@@ -182,6 +182,7 @@ fun HomeScreen(
                             HomeRebrandOverview(
                                 answeredToday = !home.answers[home.currentUserId].isNullOrBlank(),
                                 completedMeetings = home.schedules.count { it.status == ScheduleStatus.COMPLETED },
+                                bucketCount = state.bucketPreview?.savers?.sumOf { it.bucketCount },
                             )
                             if (home.question != null) {
                                 HomeQuestionDraw(
@@ -252,6 +253,10 @@ fun HomeScreen(
                                 onCardVisible = onRecommendationVisible,
                                 onRetry = { onEvent(HomeUiEvent.RetryClicked) },
                             )
+                            (state.recommendationFeed?.recommendations ?: home.recommendations)
+                                .firstNotNullOfOrNull { it.description.takeIf(String::isNotBlank) }
+                                ?.let { HomeRecommendationReason(it) }
+                            HomeBucketPreview(state.bucketPreview, state.bucketPreviewFailed, onMissionClick)
                         }
                     }
                     RecommendationSection(

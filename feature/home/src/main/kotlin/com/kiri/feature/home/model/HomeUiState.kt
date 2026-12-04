@@ -1,6 +1,7 @@
 package com.kiri.feature.home.model
 
 import com.kiri.domain.home.repository.*
+import com.kiri.domain.bucket.model.BucketItemPage
 import com.kiri.domain.question.model.*
 
 data class HomeUiState(
@@ -23,6 +24,8 @@ data class HomeUiState(
     val recommendationFeed: HomeRecommendationFeed? = null,
     val recommendationDetails: Map<String, HomeRecommendationDetails> = emptyMap(),
     val recommendationsLoading: Boolean = false,
+    val bucketPreview: BucketItemPage? = null,
+    val bucketPreviewFailed: Boolean = false,
 ) {
     val loadError: Boolean get() = loadFailure != null
 

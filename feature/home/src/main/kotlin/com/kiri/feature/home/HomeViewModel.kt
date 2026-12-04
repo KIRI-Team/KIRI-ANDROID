@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import com.kiri.domain.home.repository.*
+import com.kiri.domain.bucket.repository.BucketItemRepository
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneId
@@ -28,6 +29,7 @@ class HomeViewModel @Inject constructor(
     private val tutorialRepository: HomeTutorialRepository = NoHomeTutorial,
     private val savedState: SavedStateHandle = SavedStateHandle(),
     private val tasteRepository: com.kiri.domain.taste.repository.TasteRepository? = null,
+    private val bucketRepository: BucketItemRepository? = null,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(HomeUiState(
         tutorialStep = savedState.get<String>("homeTutorialStep")?.let { value -> HomeTutorialStep.entries.firstOrNull { it.name == value } },
@@ -38,6 +40,7 @@ class HomeViewModel @Inject constructor(
     val effect = _effect.receiveAsFlow()
     private var loadingInProgress = false
     private var recommendationFeedJob: Job? = null
+    private var bucketPreviewJob: Job? = null
     private val detailRequests = Semaphore(4)
     private val pendingDetails = mutableSetOf<String>()
     private var recommendationGeneration = 0
@@ -166,6 +169,8 @@ class HomeViewModel @Inject constructor(
                     val changed = old.home != null && old.home.date != home.date
                     old.copy(
                         loading = false, home = home, loadFailure = null,
+                        bucketPreview = old.bucketPreview.takeUnless { accountChanged || home.browsing },
+                        bucketPreviewFailed = false,
                         recommendationFeed = old.recommendationFeed.takeUnless { accountChanged },
                         recommendationDetails = if (accountChanged) emptyMap() else old.recommendationDetails,
                         recommendationsLoading = home.serverBacked && (accountChanged || old.recommendationFeed == null),
@@ -179,6 +184,7 @@ class HomeViewModel @Inject constructor(
                     )
                 }
                 loadRecommendationFeed(home)
+                loadBucketPreview(home)
                 val taste = if (!home.browsing) tasteRepository?.getMyTaste()?.getOrNull() else null
                 if (!home.browsing && savedState.get<Boolean>("homeTutorialChecked") != true) {
                     // Mark the visit before showing it: returning home or restarting cannot replay it.
@@ -199,6 +205,19 @@ class HomeViewModel @Inject constructor(
                 _uiState.update { it.copy(loading = false, loadFailure = HomeLoadFailure.from(error)) }
             }
             finally { loadingInProgress = false }
+        }
+    }
+
+    private fun loadBucketPreview(home: FamilyHome) {
+        bucketPreviewJob?.cancel()
+        val bucket = bucketRepository ?: return
+        if (home.browsing) return
+        bucketPreviewJob = viewModelScope.launch {
+            val result = bucket.getBucketItems(size = 3)
+            val page = result.getOrNull()
+            _uiState.update { state ->
+                state.copy(bucketPreview = page ?: state.bucketPreview, bucketPreviewFailed = result.isFailure)
+            }
         }
     }
 
