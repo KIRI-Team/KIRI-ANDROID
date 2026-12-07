@@ -181,7 +181,7 @@ fun HomeScreen(
                         else -> {
                             HomeRebrandOverview(
                                 answeredToday = !home.answers[home.currentUserId].isNullOrBlank(),
-                                completedMeetings = home.schedules.count { it.status == ScheduleStatus.COMPLETED },
+                                completedMeetings = state.completedMeetingsThisMonth,
                                 bucketCount = state.bucketPreview?.savers?.sumOf { it.bucketCount },
                             )
                             if (home.question != null) {
@@ -230,8 +230,12 @@ fun HomeScreen(
                                     memberBounds,
                                 )
                                 Spacer(Modifier.height(32.dp))
+                                val mission = home.mission
+                                val missionPlace = mission?.let { state.recommendationDetails[it.missionId]?.place }
                                 QuestionMissionSection(
-                                    home,
+                                    if (mission != null && missionPlace != null) {
+                                        home.copy(mission = mission.copy(place = missionPlace))
+                                    } else home,
                                     state.showingMission,
                                     onDestination,
                                     { onEvent(HomeUiEvent.CardFlipped) },

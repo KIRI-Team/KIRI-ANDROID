@@ -133,9 +133,6 @@ internal class RemoteHomeRepository(
         val weekly = if (daily.hasFamily) missions?.let { missionApi ->
             apiResult(json) { missionApi.getWeeklyRecommendation() }.getOrNull()
         } else null
-        val weeklyDetail = weekly?.let { recommendation ->
-            missions?.let { api -> apiResult(json) { api.getMission(recommendation.missionId) }.getOrNull() }
-        }
         return FamilyHome(date, me, if (daily.hasFamily) info?.familyName ?: "우리 가족" else null,
             info?.members() ?: family?.answers.orEmpty().map { FamilyMember(it.memberId.toString(), it.nickname, "") },
             question, answers, poked,
@@ -146,7 +143,6 @@ internal class RemoteHomeRepository(
                     description = recommendation.description ?: recommendation.recommendationReason.orEmpty(),
                     tags = listOfNotNull(recommendation.recommendationReason?.trim()?.takeIf { it.isNotEmpty() }),
                     completed = false,
-                    place = weeklyDetail?.place?.cardSubtitle(),
                     imageUrl = recommendation.imageUrl,
                     recommendationOnly = false,
                 )
