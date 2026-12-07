@@ -9,11 +9,15 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import com.kiri.domain.home.repository.*
 import com.kiri.domain.bucket.repository.BucketItemRepository
+import com.kiri.domain.schedule.model.CalendarScheduleStatus
+import com.kiri.domain.schedule.repository.CalendarScheduleRepository
 import java.time.Clock
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +34,7 @@ class HomeViewModel @Inject constructor(
     private val savedState: SavedStateHandle = SavedStateHandle(),
     private val tasteRepository: com.kiri.domain.taste.repository.TasteRepository? = null,
     private val bucketRepository: BucketItemRepository? = null,
+    private val calendarRepository: CalendarScheduleRepository? = null,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(HomeUiState(
         tutorialStep = savedState.get<String>("homeTutorialStep")?.let { value -> HomeTutorialStep.entries.firstOrNull { it.name == value } },
@@ -41,13 +46,17 @@ class HomeViewModel @Inject constructor(
     private var loadingInProgress = false
     private var recommendationFeedJob: Job? = null
     private var bucketPreviewJob: Job? = null
+    private var meetingCountJob: Job? = null
     private val detailRequests = Semaphore(4)
     private val pendingDetails = mutableSetOf<String>()
+    private val failedDetails = mutableSetOf<String>()
     private var recommendationGeneration = 0
 
     fun loadRecommendationDetails(id: String) {
         val state = uiState.value
-        if (state.home == null || id in state.recommendationDetails || !pendingDetails.add(id)) return
+        if (state.home == null || id in state.recommendationDetails ||
+            id in failedDetails || !pendingDetails.add(id)
+        ) return
         val generation = recommendationGeneration
         viewModelScope.launch {
             try {
@@ -55,10 +64,12 @@ class HomeViewModel @Inject constructor(
                     if (generation != recommendationGeneration) return@withPermit null
                     repository.loadRecommendationDetails(id)
                 }
-                if (generation == recommendationGeneration) {
+                if (generation != recommendationGeneration) return@launch
+                if (details == null) {
+                    failedDetails.add(id)
+                } else {
                     _uiState.update {
-                        it.copy(recommendationDetails = it.recommendationDetails + (id to
-                            (details ?: HomeRecommendationDetails(null, null))))
+                        it.copy(recommendationDetails = it.recommendationDetails + (id to details))
                     }
                 }
             } finally {
@@ -165,12 +176,17 @@ class HomeViewModel @Inject constructor(
                     recommendationGeneration++
                     pendingDetails.clear()
                 }
+                val retryDetails = if (accountChanged) emptyList() else failedDetails.toList()
+                failedDetails.clear()
                 _uiState.update { old ->
                     val changed = old.home != null && old.home.date != home.date
                     old.copy(
                         loading = false, home = home, loadFailure = null,
                         bucketPreview = old.bucketPreview.takeUnless { accountChanged || home.browsing },
                         bucketPreviewFailed = false,
+                        completedMeetingsThisMonth = old.completedMeetingsThisMonth.takeUnless {
+                            accountChanged || home.browsing || previous?.date?.let { YearMonth.from(it) } != YearMonth.from(home.date)
+                        },
                         recommendationFeed = old.recommendationFeed.takeUnless { accountChanged },
                         recommendationDetails = if (accountChanged) emptyMap() else old.recommendationDetails,
                         recommendationsLoading = home.serverBacked && (accountChanged || old.recommendationFeed == null),
@@ -185,6 +201,9 @@ class HomeViewModel @Inject constructor(
                 }
                 loadRecommendationFeed(home)
                 loadBucketPreview(home)
+                loadMeetingCount(home)
+                if (home.serverBacked) home.mission?.let { loadRecommendationDetails(it.missionId) }
+                retryDetails.forEach(::loadRecommendationDetails)
                 val taste = if (!home.browsing) tasteRepository?.getMyTaste()?.getOrNull() else null
                 if (!home.browsing && savedState.get<Boolean>("homeTutorialChecked") != true) {
                     // Mark the visit before showing it: returning home or restarting cannot replay it.
@@ -205,6 +224,21 @@ class HomeViewModel @Inject constructor(
                 _uiState.update { it.copy(loading = false, loadFailure = HomeLoadFailure.from(error)) }
             }
             finally { loadingInProgress = false }
+        }
+    }
+
+    private fun loadMeetingCount(home: FamilyHome) {
+        meetingCountJob?.cancel()
+        val calendar = calendarRepository ?: return
+        if (home.browsing) return
+        meetingCountJob = viewModelScope.launch {
+            val schedules = calendar.getMonthlySchedules(YearMonth.from(home.date)).getOrNull() ?: return@launch
+            val count = schedules.asSequence()
+                .filter { it.status == CalendarScheduleStatus.COMPLETED }
+                .distinctBy { it.id }
+                .count()
+            ensureActive()
+            _uiState.update { it.copy(completedMeetingsThisMonth = count) }
         }
     }
 

@@ -26,6 +26,7 @@ data class HomeUiState(
     val recommendationsLoading: Boolean = false,
     val bucketPreview: BucketItemPage? = null,
     val bucketPreviewFailed: Boolean = false,
+    val completedMeetingsThisMonth: Int? = null,
 ) {
     val loadError: Boolean get() = loadFailure != null
 

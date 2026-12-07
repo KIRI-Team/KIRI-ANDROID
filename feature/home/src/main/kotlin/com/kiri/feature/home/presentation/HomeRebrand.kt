@@ -81,7 +81,7 @@ internal fun HomeRebrandOverview(answeredToday: Boolean, completedMeetings: Int?
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         HomePiece("질문카드", if (answeredToday) "오늘 +1" else "오늘", R.drawable.home_rebrand_question_icon, Modifier.weight(1f))
         HomePiece("버킷", bucketCount?.toString() ?: "—", R.drawable.home_rebrand_bucket_icon, Modifier.weight(1f))
-        HomePiece("만남 기록", completedMeetings?.toString() ?: "—", R.drawable.home_rebrand_collected, Modifier.weight(1f))
+        HomePiece("이번 달 만남", completedMeetings?.toString() ?: "—", R.drawable.home_rebrand_collected, Modifier.weight(1f))
     }
 }
 

@@ -4,7 +4,14 @@ import com.kiri.feature.home.HomeViewModel
 import com.kiri.feature.home.model.*
 
 import com.kiri.domain.home.repository.*
+import com.kiri.domain.schedule.model.CalendarSchedule
+import com.kiri.domain.schedule.model.CalendarScheduleStatus
+import com.kiri.domain.schedule.model.ScheduleDetail
+import com.kiri.domain.schedule.model.ScheduleUpdate
+import com.kiri.domain.schedule.repository.CalendarScheduleRepository
 import java.time.LocalDate
+import java.time.YearMonth
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -210,7 +217,71 @@ class HomeViewModelTest {
         assertEquals(HomeUiEffect.OpenSchedule("118"), vm.effect.first())
     }
 
+    @Test fun recommendationDetailsRetryAfterRefreshAndCacheSuccess() = runTest(dispatcher) {
+        val repo = TestRepository()
+        val vm = HomeViewModel(repo)
+        advanceUntilIdle()
+        vm.loadRecommendationDetails("90")
+        advanceUntilIdle()
+        assertFalse(vm.uiState.value.recommendationDetails.containsKey("90"))
+        vm.loadRecommendationDetails("90")
+        advanceUntilIdle()
+        assertEquals(1, repo.detailCalls)
+
+        repo.detail = HomeRecommendationDetails("경복궁 · 종로구", "4.5")
+        vm.refreshOnResume()
+        advanceUntilIdle()
+        assertEquals(2, repo.detailCalls)
+        assertEquals(repo.detail, vm.uiState.value.recommendationDetails["90"])
+        vm.loadRecommendationDetails("90")
+        advanceUntilIdle()
+        assertEquals(2, repo.detailCalls)
+    }
+
+    @Test fun homeAppearsWhileWeeklyDetailsAndMonthlyCountAreLoading() = runTest(dispatcher) {
+        val pendingDetail = CompletableDeferred<HomeRecommendationDetails>()
+        val monthlySchedules = CompletableDeferred<List<CalendarSchedule>>()
+        val repo = TestRepository().apply {
+            home = home.copy(serverBacked = true, mission = WeeklyMission("90", "산책", "", emptyList(), false))
+            detailResponse = { pendingDetail.await() }
+        }
+        var requestedMonth: YearMonth? = null
+        val calendar = object : CalendarScheduleRepository {
+            override suspend fun getMonthlySchedules(month: YearMonth): Result<List<CalendarSchedule>> {
+                requestedMonth = month
+                return Result.success(monthlySchedules.await())
+            }
+
+            override suspend fun getScheduleDetail(scheduleId: Long): Result<ScheduleDetail> = error("unused")
+            override suspend fun updateSchedule(scheduleId: Long, update: ScheduleUpdate): Result<Unit> = error("unused")
+            override suspend fun createSchedule(bucketItemId: Long, form: ScheduleUpdate): Result<Long> = error("unused")
+        }
+        val vm = HomeViewModel(repo, calendarRepository = calendar)
+        runCurrent()
+        assertFalse(vm.uiState.value.loading)
+        assertEquals("q", vm.uiState.value.home?.question?.id)
+        assertNull(vm.uiState.value.completedMeetingsThisMonth)
+        assertEquals(YearMonth.of(2026, 10), requestedMonth)
+
+        val detail = HomeRecommendationDetails("공원", null)
+        pendingDetail.complete(detail)
+        val completed = CalendarSchedule(1, repo.home.date, null, CalendarScheduleStatus.COMPLETED, null)
+        monthlySchedules.complete(listOf(completed, completed, completed.copy(id = 2, status = CalendarScheduleStatus.CONFIRMED)))
+        advanceUntilIdle()
+        assertEquals(1, vm.uiState.value.completedMeetingsThisMonth)
+        assertEquals(detail, vm.uiState.value.recommendationDetails["90"])
+    }
+
     private class TestRepository : HomeRepository {
+        var detailCalls = 0
+        var detail: HomeRecommendationDetails? = null
+        var detailResponse: suspend () -> HomeRecommendationDetails? = { detail }
+
+        override suspend fun loadRecommendationDetails(id: String): HomeRecommendationDetails? {
+            detailCalls++
+            return detailResponse()
+        }
+
         var saves = 0
         var failSave = false
         var home = FamilyHome(LocalDate.of(2026, 10, 1), "me", "가족",
