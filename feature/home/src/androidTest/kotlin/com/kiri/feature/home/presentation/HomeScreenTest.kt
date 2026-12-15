@@ -166,6 +166,23 @@ class HomeScreenTest {
         capture("home-taste-banner-local")
     }
 
+    @Test fun kkiriPickOpensWeeklyMissionOnLightHome() {
+        var event: com.kiri.feature.home.model.HomeUiEvent? = null
+        val home = ScreenRepository().home.copy(serverBacked = true)
+        compose.setContent {
+            KiriTheme(darkTheme = false) {
+                HomeScreen(
+                    com.kiri.feature.home.model.HomeUiState(loading = false, home = home),
+                    onEvent = { event = it },
+                )
+            }
+        }
+        compose.onNodeWithTag("home_kkiri_pick_banner").assertIsDisplayed().performClick()
+        compose.runOnIdle {
+            assertEquals(com.kiri.feature.home.model.HomeUiEvent.MissionClicked("m"), event)
+        }
+    }
+
     @Test
     fun questionAndMissionFlipAreVisible() {
         val repository = ScreenRepository()
@@ -173,6 +190,7 @@ class HomeScreenTest {
         compose.setContent { KiriTheme { HomeRoute(viewModel = viewModel) } }
         compose.waitForIdle()
 
+        compose.onNodeWithContentDescription("미션 카드로 전환").performScrollTo().performClick()
         compose.onNodeWithTag("home_mission_card").performScrollTo().assertHeightIsEqualTo(136.dp)
         compose.onNodeWithText("광장시장에서 시장음식 먹어보기").assertIsDisplayed()
         compose.onNodeWithContentDescription("질문 카드로 전환").performClick()
@@ -208,7 +226,6 @@ class HomeScreenTest {
         compose.setContent { HomeRoute(viewModel = viewModel) }
         compose.waitForIdle()
 
-        compose.onNodeWithContentDescription("질문 카드로 전환").performScrollTo().performClick()
         compose.onNodeWithTag("home_question_card").performScrollTo().performClick()
         compose.onNodeWithText("답변 제출").assertIsDisplayed()
         compose.onNodeWithContentDescription("오늘의 질문 답변").performTextInput("가족과 산책하기")
