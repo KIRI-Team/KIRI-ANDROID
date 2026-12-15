@@ -15,7 +15,7 @@ data class HomeUiState(
     val editing: Boolean = false,
     val draft: String = "",
     val draftQuestionId: String? = null,
-    val showingMission: Boolean = true,
+    val showingMission: Boolean = false,
     val busy: Boolean = false,
     val error: String? = null,
     val notice: String? = null,
