@@ -10,7 +10,6 @@ import androidx.compose.foundation.shape.*
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -18,12 +17,16 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.*
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.*
 import com.kiri.domain.home.repository.*
 import com.kiri.feature.home.model.*
 import com.kiri.uikit.color.KiriColor
+import com.kiri.uikit.KiriTypography
 import java.time.ZoneId
 
 @Composable
@@ -34,9 +37,6 @@ fun HomeScreen(
     onRecommendationVisible: (String) -> Unit = {},
 ) {
     val home = state.home
-    val question = home?.question
-    var revealedQuestion by rememberSaveable(home?.familyId, home?.question?.id) { mutableStateOf(false) }
-    var showingDrawResult by rememberSaveable(home?.familyId, home?.question?.id) { mutableStateOf(false) }
     val onDestination: (HomeUiDestination) -> Unit = { onEvent(HomeUiEvent.DestinationClicked(it)) }
     val onMissionClick: (String) -> Unit = { onEvent(HomeUiEvent.MissionClicked(it)) }
     val onScheduleClick: (String) -> Unit = { onEvent(HomeUiEvent.ScheduleClicked(it)) }
@@ -86,9 +86,6 @@ fun HomeScreen(
     androidx.activity.compose.BackHandler(enabled = state.tutorialStep != null) {
         onEvent(HomeUiEvent.TutorialDismissed)
     }
-    androidx.activity.compose.BackHandler(enabled = showingDrawResult && !state.editing) {
-        showingDrawResult = false
-    }
     var pullDistance by remember { mutableFloatStateOf(0f) }
     val refreshConnection =
         remember(state.loading, state.busy) {
@@ -133,19 +130,6 @@ fun HomeScreen(
                     { onEvent(HomeUiEvent.BackClicked) },
                 )
             }
-        } else if (showingDrawResult && home != null && question != null) {
-            HomeQuestionDrawResult(
-                familyName = home.familyName.orEmpty(),
-                question = question.text,
-                hasAnswer = !home.answers[home.currentUserId].isNullOrBlank(),
-                onNotifications = { onDestination(HomeUiDestination.Notifications) },
-                onAnswer = {
-                    showingDrawResult = false
-                    if (home.answers[home.currentUserId].isNullOrBlank()) {
-                        onEvent(HomeUiEvent.AnswerEditClicked)
-                    }
-                },
-            )
         } else {
             Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(scrollState)) {
                 TopBar(home?.familyName ?: "둘러보기") {
@@ -179,44 +163,12 @@ fun HomeScreen(
                             )
                         }
                         else -> {
-                            HomeRebrandOverview(
-                                answeredToday = !home.answers[home.currentUserId].isNullOrBlank(),
-                                completedMeetings = state.completedMeetingsThisMonth,
-                                bucketCount = state.bucketPreview?.savers?.sumOf { it.bucketCount },
-                            )
-                            if (home.question != null) {
-                                HomeQuestionDraw(
-                                    drawn = revealedQuestion || !home.answers[home.currentUserId].isNullOrBlank(),
-                                    onDraw = {
-                                        revealedQuestion = true
-                                        showingDrawResult = true
-                                    },
-                                )
+                            if (home.serverBacked) {
+                                home.mission?.takeUnless { it.unavailable }?.let { mission ->
+                                    KkiriPickBanner(mission) { onMissionClick(mission.missionId) }
+                                    Spacer(Modifier.height(32.dp))
+                                }
                             }
-                            val responseSchedules =
-                                home.schedules.filter {
-                                    it.status == ScheduleStatus.PENDING_RESPONSE ||
-                                        it.status == ScheduleStatus.RECONFIRM_REQUIRED
-                                }
-                            selectHomeSchedule(
-                                    responseSchedules,
-                                    com.kiri.uikit.LocalKiriClock.current.instant(),
-                                    ZoneId.of("Asia/Seoul"),
-                                )
-                                ?.let {
-                                    // 응답이 필요한 일정은 상세 대신 응답 화면으로 연다
-                                    ScheduleCard(it) { onEvent(HomeUiEvent.ScheduleClicked(it.schedule.id, respond = true)) }
-                                    Spacer(Modifier.height(18.dp))
-                                }
-                            selectHomeSchedule(
-                                    home.schedules - responseSchedules.toSet(),
-                                    com.kiri.uikit.LocalKiriClock.current.instant(),
-                                    ZoneId.of("Asia/Seoul"),
-                                )
-                                ?.let {
-                                    ScheduleCard(it) { onScheduleClick(it.schedule.id) }
-                                    Spacer(Modifier.height(18.dp))
-                                }
                             Column(Modifier.bringIntoViewRequester(initialTarget)) {
                                 AnswersHeader(
                                     anchor(HomeTutorialTarget.ANSWERS),
@@ -257,10 +209,6 @@ fun HomeScreen(
                                 onCardVisible = onRecommendationVisible,
                                 onRetry = { onEvent(HomeUiEvent.RetryClicked) },
                             )
-                            (state.recommendationFeed?.recommendations ?: home.recommendations)
-                                .firstNotNullOfOrNull { it.description.takeIf(String::isNotBlank) }
-                                ?.let { HomeRecommendationReason(it) }
-                            HomeBucketPreview(state.bucketPreview, state.bucketPreviewFailed, onMissionClick)
                         }
                     }
                     RecommendationSection(
@@ -274,6 +222,33 @@ fun HomeScreen(
                         title = "오늘 가을분위기를 느끼고 싶다면",
                         cardTagPrefix = "home_outdoor_recommendation",
                     )
+                    if (!state.loading && !state.loadError && home != null && !home.browsing) {
+                        Spacer(Modifier.height(24.dp))
+                        val responseSchedules =
+                            home.schedules.filter {
+                                it.status == ScheduleStatus.PENDING_RESPONSE ||
+                                    it.status == ScheduleStatus.RECONFIRM_REQUIRED
+                            }
+                        selectHomeSchedule(
+                                responseSchedules,
+                                com.kiri.uikit.LocalKiriClock.current.instant(),
+                                ZoneId.of("Asia/Seoul"),
+                            )
+                            ?.let {
+                                // 응답이 필요한 일정은 상세 대신 응답 화면으로 연다
+                                ScheduleCard(it) { onEvent(HomeUiEvent.ScheduleClicked(it.schedule.id, respond = true)) }
+                                Spacer(Modifier.height(18.dp))
+                            }
+                        selectHomeSchedule(
+                                home.schedules - responseSchedules.toSet(),
+                                com.kiri.uikit.LocalKiriClock.current.instant(),
+                                ZoneId.of("Asia/Seoul"),
+                            )
+                            ?.let {
+                                ScheduleCard(it) { onScheduleClick(it.schedule.id) }
+                                Spacer(Modifier.height(18.dp))
+                            }
+                    }
                     Spacer(Modifier.height(28.dp))
                 }
                 Spacer(Modifier.height(LocalKiriBottomBarInset.current))
@@ -315,6 +290,38 @@ fun HomeScreen(
                 },
                 { onEvent(HomeUiEvent.TutorialNext) },
                 { onEvent(HomeUiEvent.TutorialDismissed) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun KkiriPickBanner(mission: WeeklyMission, onClick: () -> Unit) {
+    val summary = mission.tags.firstOrNull { it.isNotBlank() } ?: mission.description
+    Column(
+        modifier = Modifier.fillMaxWidth()
+            .heightIn(min = 96.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(KiriColor.Bg.Secondary)
+            .clickable(role = Role.Button, onClick = onClick)
+            .testTag("home_kkiri_pick_banner")
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+    ) {
+        Text(
+            mission.title,
+            style = KiriTypography.TitleLarge,
+            color = KiriColor.Text.Strong,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (summary.isNotBlank()) {
+            Text(
+                summary,
+                style = KiriTypography.BodyMedium,
+                color = KiriColor.Text.Secondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
