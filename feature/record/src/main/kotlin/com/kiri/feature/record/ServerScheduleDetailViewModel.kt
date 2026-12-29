@@ -716,6 +716,14 @@ internal fun ScheduleDetail.toMissionDetail(scheduleId: Long, mission: MissionIn
     nearby = emptyList(),
     walkingLevel = mission?.walkingLevel?.label,
     durationMaxMinutes = mission?.durationMaxMinutes,
+    // 설명은 미션 상세를 먼저 쓰고, 미션을 불러오지 못하면 일정 상세가 준 미션 설명을 쓴다
+    description = mission?.description?.takeIf(String::isNotBlank) ?: missionDescription,
+    imageUrl = mission?.imageUrl?.takeIf(String::isNotBlank),
+    imageSource = mission?.imageSource?.takeIf { !mission.imageUrl.isNullOrBlank() && it.isNotBlank() },
+    address = mission?.place?.address?.takeIf(String::isNotBlank),
+    subway = mission?.place?.nearestSubway,
+    mapUrl = mission?.place?.mapUrl,
+    // 일정 상세는 날짜가 정해진 약속이라 이번 주 미션 배지·추천 이유를 쓰지 않는다
 )
 
 private fun MissionGuide.toSuggestion() = DetailSuggestion(title, description.orEmpty())

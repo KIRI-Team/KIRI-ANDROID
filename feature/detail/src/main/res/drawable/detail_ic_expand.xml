@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma KIRI/Icon · 펼치기 (11889:2768). 색은 쓰는 곳에서 입힌다 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="18dp"
+    android:height="18dp"
+    android:viewportWidth="18"
+    android:viewportHeight="18">
+    <path
+        android:pathData="M4 6.5L9 11.5L14 6.5"
+        android:strokeWidth="1.6"
+        android:strokeColor="#737473"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

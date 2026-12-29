@@ -4,6 +4,10 @@ import androidx.lifecycle.SavedStateHandle
 import com.kiri.domain.mission.model.NearbyPlace
 import com.kiri.domain.mission.model.MissionBucketState
 import com.kiri.domain.mission.model.MissionInfo
+import com.kiri.domain.mission.model.MissionPlace
+import com.kiri.domain.mission.model.NearestSubway
+import com.kiri.domain.mission.model.RecommendationAnswer
+import com.kiri.domain.mission.model.RecommendationReason
 import com.kiri.domain.event.repository.AppEventRepository
 import com.kiri.domain.mission.repository.MissionInfoRepository
 import com.kiri.domain.mission.repository.MissionNearbyRepository
@@ -173,8 +177,62 @@ class MissionPreviewViewModelTest {
         assertEquals(listOf(42L), recorded)
     }
 
+    @Test fun placeInfoAndDescriptionReachTheDetailHeader() = runTest(dispatcher) {
+        val subway = NearestSubway("여의나루역", listOf("5호선"), "2", 143)
+        val headline = RecommendationAnswer(3, "마마", null, false, true, "한강 보면서 걷기")
+        val reason = RecommendationReason(headline, "이번 주말 뭐 할까요?", null, listOf(headline))
+        val missions = Missions(
+            transform = {
+                it.copy(
+                    description = "한강을 따라 걷는 축제",
+                    imageUrl = "https://cdn/hangang.jpg",
+                    imageSource = "한국관광공사 (공공누리 제1유형)",
+                    place = MissionPlace(
+                        1, "여의도 한강공원", "서울 영등포구 여의동로 330", 37.5284, 126.9327,
+                        nearestSubway = subway, mapUrl = "https://map.naver.com/p/search/%EC%97%AC",
+                    ),
+                    weeklyMission = true,
+                    recommendationReason = reason,
+                )
+            },
+        )
+        val vm = MissionPreviewViewModel(state(), missions)
+        advanceUntilIdle()
+
+        val detail = vm.uiState.value.preview!!.detail
+        assertEquals("한강을 따라 걷는 축제", detail.description)
+        assertEquals("서울 영등포구 여의동로 330", detail.address)
+        assertEquals("https://cdn/hangang.jpg", detail.imageUrl)
+        assertEquals("한국관광공사 (공공누리 제1유형)", detail.imageSource)
+        assertEquals(subway, detail.subway)
+        assertEquals("https://map.naver.com/p/search/%EC%97%AC", detail.mapUrl)
+        assertTrue(detail.weeklyMission)
+        assertEquals(reason, detail.recommendationReason)
+    }
+
+    @Test fun blankDescriptionAndMissingPlaceLeaveHeaderExtrasEmpty() = runTest(dispatcher) {
+        // 사진이 없으면 출처도 쓰지 않는다
+        val vm = MissionPreviewViewModel(
+            state(),
+            Missions(transform = { it.copy(description = "  ", place = null, imageUrl = " ", imageSource = "출처") }),
+        )
+        advanceUntilIdle()
+
+        val detail = vm.uiState.value.preview!!.detail
+        assertNull(detail.description)
+        assertNull(detail.address)
+        assertNull(detail.subway)
+        assertNull(detail.mapUrl)
+        assertNull(detail.imageUrl)
+        assertNull(detail.imageSource)
+    }
+
     // 불러온 미션 id 와 버킷에 저장한 미션 id 를 남긴다. 저장에 성공하면 그 뒤로는 저장됨으로 돌려준다
-    private class Missions(private var bucketState: MissionBucketState = MissionBucketState.NONE) : MissionInfoRepository {
+    private class Missions(
+        private var bucketState: MissionBucketState = MissionBucketState.NONE,
+        // 돌려줄 미션을 테스트마다 바꾼다 (장소·설명 등)
+        private val transform: (MissionInfo) -> MissionInfo = { it },
+    ) : MissionInfoRepository {
         val loaded = mutableListOf<Long>()
         val saved = mutableListOf<Long>()
         var failLoad = false
@@ -183,7 +241,7 @@ class MissionPreviewViewModelTest {
         override suspend fun getMission(missionId: Long): Result<MissionInfo> {
             loaded += missionId
             if (failLoad) return Result.failure(IllegalStateException("unavailable"))
-            return Result.success(mission(missionId, bucketState))
+            return Result.success(transform(mission(missionId, bucketState)))
         }
 
         override suspend fun saveBucket(missionId: Long): Result<Unit> {

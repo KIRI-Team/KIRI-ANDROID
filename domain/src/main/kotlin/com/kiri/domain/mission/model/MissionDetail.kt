@@ -44,6 +44,22 @@ data class MissionDetail(
     val walkingLevel: String? = null,
     // 활동시간이 범위로 오면 durationMinutes 가 최소, 이 값이 최대다
     val durationMaxMinutes: Int? = null,
+    // 미션 설명 (서버가 화면 3줄 기준 최대 90자로 줄여 준다). 없으면 설명 문단을 숨긴다
+    val description: String? = null,
+    // 미션(장소) 대표 사진. 없으면 기본 이미지를 쓴다
+    val imageUrl: String? = null,
+    // 사진 출처 ("한국관광공사 (공공누리 제1유형)"). 사진이 있을 때만 온다
+    val imageSource: String? = null,
+    // 장소 주소. 없으면 장소 이름(place)을 보여준다
+    val address: String? = null,
+    // 가장 가까운 지하철 출구. 없으면 지하철 줄을 숨긴다
+    val subway: NearestSubway? = null,
+    // 장소 위치를 여는 네이버 지도 링크. 지하철 문구를 누르면 외부 브라우저로 연다. 없으면 누를 수 없다
+    val mapUrl: String? = null,
+    // 내 가족의 이번 주 미션이면 true (상단 배지가 "이번 주 미션")
+    val weeklyMission: Boolean = false,
+    // 이번 주 미션 추천 이유. 없으면 추천 이유 줄을 숨긴다
+    val recommendationReason: RecommendationReason? = null,
 ) {
     val stepsLabel: String get() = expectedSteps?.let { "${it}보" } ?: walkingLevel ?: "정보 없음"
     val durationLabel: String get() {
@@ -80,3 +96,4 @@ fun rankNearby(places: List<NearbyPlace>, conditions: Set<Condition>): List<Near
 }
 
 data class MissionPreview(val detail: MissionDetail, val reviews: List<MissionReview> = emptyList(), val curated: Boolean = false)
+

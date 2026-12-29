@@ -37,6 +37,10 @@ data class MissionInfo(
     // 리뷰 기능이 연결되기 전까지 null·0
     val averageRating: Double?,
     val reviewCount: Int,
+    // 내 가족의 이번 주 미션이면 true. 가족이 없으면 false
+    val weeklyMission: Boolean = false,
+    // 이번 주 미션을 추천한 근거 답변. 이번 주 미션이 아니거나 근거가 없으면 null
+    val recommendationReason: RecommendationReason? = null,
 ) {
     val isFree get() = price == 0
 }
@@ -58,6 +62,37 @@ data class MissionPlace(
     val address: String?,
     val latitude: Double?,
     val longitude: Double?,
+    // 1km 안의 가장 가까운 지하철 출구. 없거나 조회에 실패하면 null 이고 지하철 줄을 숨긴다
+    val nearestSubway: NearestSubway? = null,
+    // 장소 위치를 여는 네이버 지도 링크 (장소명이 이미 인코딩되어 온다)
+    val mapUrl: String? = null,
+)
+
+// stationName 은 "광화문역" 처럼 "역"까지, exitNo 는 "2"·"1-1" 처럼 숫자만 온다. 거리는 출구까지 직선거리(m)다
+data class NearestSubway(
+    val stationName: String,
+    // "5호선" 처럼 그 출구를 쓰는 호선. 모르면 빈 목록
+    val lines: List<String>,
+    val exitNo: String?,
+    val distanceMeters: Int?,
+)
+
+// 대표 답변(headline)과 펼친 목록(answers: 대표 답변자 → 답한 구성원 → 답하지 않은 구성원 순)
+data class RecommendationReason(
+    val headline: RecommendationAnswer,
+    val question: String?,
+    val questionDate: java.time.LocalDate?,
+    val answers: List<RecommendationAnswer>,
+)
+
+data class RecommendationAnswer(
+    val memberId: Long,
+    val nickname: String,
+    val characterImageUrl: String?,
+    val isMe: Boolean,
+    val answered: Boolean,
+    // 원문 그대로 온다. 길면 화면에서 줄인다
+    val answer: String?,
 )
 
 // 준비물이나 활동 단계 하나

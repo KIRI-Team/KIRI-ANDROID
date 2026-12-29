@@ -132,5 +132,13 @@ private fun MissionInfo.toPreview() = MissionPreview(
         activities = steps.map { DetailSuggestion(it.title, it.description.orEmpty()) },
         essentials = emptyList(),
         nearby = emptyList(), walkingLevel = walkingLevel?.label, durationMaxMinutes = durationMaxMinutes,
+        description = description?.takeIf(String::isNotBlank),
+        imageUrl = imageUrl?.takeIf(String::isNotBlank),
+        imageSource = imageSource?.takeIf { !imageUrl.isNullOrBlank() && it.isNotBlank() },
+        address = place?.address?.takeIf(String::isNotBlank),
+        subway = place?.nearestSubway,
+        mapUrl = place?.mapUrl,
+        weeklyMission = weeklyMission,
+        recommendationReason = recommendationReason,
     ),
 )
