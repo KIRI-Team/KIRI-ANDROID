@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import com.kiri.domain.mission.model.NearbyPlace
 import com.kiri.domain.mission.model.MissionBucketState
 import com.kiri.domain.mission.model.MissionInfo
+import com.kiri.domain.mission.model.MissionPlace
+import com.kiri.domain.mission.model.GeoLocation
 import com.kiri.domain.event.repository.AppEventRepository
 import com.kiri.domain.mission.repository.MissionInfoRepository
 import com.kiri.domain.mission.repository.MissionNearbyRepository
@@ -173,8 +175,44 @@ class MissionPreviewViewModelTest {
         assertEquals(listOf(42L), recorded)
     }
 
+    @Test fun placeCoordinatesAndDescriptionReachTheDetailHeader() = runTest(dispatcher) {
+        val missions = Missions(
+            transform = {
+                it.copy(
+                    description = "한강을 따라 걷는 축제",
+                    place = MissionPlace(1, "여의도 한강공원", null, 37.5284, 126.9327),
+                )
+            },
+        )
+        val vm = MissionPreviewViewModel(state(), missions)
+        advanceUntilIdle()
+
+        val detail = vm.uiState.value.preview!!.detail
+        assertEquals(GeoLocation(37.5284, 126.9327), detail.location)
+        assertEquals("한강을 따라 걷는 축제", detail.description)
+    }
+
+    @Test fun missingOrBlankPlaceInfoHidesMapAndDescription() = runTest(dispatcher) {
+        val cases = listOf<(MissionInfo) -> MissionInfo>(
+            { it.copy(description = "  ", place = null) },
+            { it.copy(place = MissionPlace(1, "장소", null, null, 126.9)) },
+            { it.copy(place = MissionPlace(1, "장소", null, 0.0, 0.0)) },
+        )
+        cases.forEach { transform ->
+            val vm = MissionPreviewViewModel(state(), Missions(transform = transform))
+            advanceUntilIdle()
+            val detail = vm.uiState.value.preview!!.detail
+            assertNull(detail.location)
+            assertNull(detail.description)
+        }
+    }
+
     // 불러온 미션 id 와 버킷에 저장한 미션 id 를 남긴다. 저장에 성공하면 그 뒤로는 저장됨으로 돌려준다
-    private class Missions(private var bucketState: MissionBucketState = MissionBucketState.NONE) : MissionInfoRepository {
+    private class Missions(
+        private var bucketState: MissionBucketState = MissionBucketState.NONE,
+        // 돌려줄 미션을 테스트마다 바꾼다 (장소·설명 등)
+        private val transform: (MissionInfo) -> MissionInfo = { it },
+    ) : MissionInfoRepository {
         val loaded = mutableListOf<Long>()
         val saved = mutableListOf<Long>()
         var failLoad = false
@@ -183,7 +221,7 @@ class MissionPreviewViewModelTest {
         override suspend fun getMission(missionId: Long): Result<MissionInfo> {
             loaded += missionId
             if (failLoad) return Result.failure(IllegalStateException("unavailable"))
-            return Result.success(mission(missionId, bucketState))
+            return Result.success(transform(mission(missionId, bucketState)))
         }
 
         override suspend fun saveBucket(missionId: Long): Result<Unit> {

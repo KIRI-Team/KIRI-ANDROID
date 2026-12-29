@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.kiri.domain.mission.model.DetailParticipant
 import com.kiri.domain.mission.model.DetailSuggestion
 import com.kiri.domain.mission.model.MissionDetail
+import com.kiri.domain.mission.model.GeoLocation
 import com.kiri.domain.mission.model.MissionGuide
 import com.kiri.domain.mission.model.MissionInfo
 import com.kiri.domain.home.repository.HomeRepository
@@ -716,6 +717,9 @@ internal fun ScheduleDetail.toMissionDetail(scheduleId: Long, mission: MissionIn
     nearby = emptyList(),
     walkingLevel = mission?.walkingLevel?.label,
     durationMaxMinutes = mission?.durationMaxMinutes,
+    // 설명은 미션 상세를 먼저 쓰고, 미션을 불러오지 못하면 일정 상세가 준 미션 설명을 쓴다. 좌표는 미션 상세에만 있다
+    description = mission?.description?.takeIf(String::isNotBlank) ?: missionDescription,
+    location = mission?.place?.let { GeoLocation.of(it.latitude, it.longitude) },
 )
 
 private fun MissionGuide.toSuggestion() = DetailSuggestion(title, description.orEmpty())

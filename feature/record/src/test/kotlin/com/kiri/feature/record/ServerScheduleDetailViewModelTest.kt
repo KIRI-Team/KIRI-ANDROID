@@ -7,6 +7,7 @@ import com.kiri.domain.schedule.usecase.GetScheduleEditAccessUseCase
 import com.kiri.domain.schedule.model.ScheduleUpdate
 import com.kiri.domain.mission.model.DetailParticipant
 import com.kiri.domain.mission.model.DetailSuggestion
+import com.kiri.domain.mission.model.GeoLocation
 import com.kiri.domain.mission.model.MissionBucketState
 import com.kiri.domain.mission.model.MissionGuide
 import com.kiri.domain.mission.model.MissionInfo
@@ -549,6 +550,38 @@ class ServerScheduleDetailViewModelTest {
         // 날짜·시간·참여자는 일정 값 그대로다
         assertEquals("오후 2시 50분", filled.startTime)
         assertEquals(listOf(DetailParticipant("엄마", true, "https://cdn/mother.png"), DetailParticipant("첫째", false)), filled.participants)
+    }
+
+    @Test
+    fun 미션_장소_좌표와_설명을_지도와_설명_문단에_넘긴다() {
+        val located = mission.copy(
+            description = "덕수궁 돌담길을 따라 걷는 미션",
+            place = MissionPlace(52, "국립현대미술관 서울", "서울특별시 종로구 삼청로 30", 37.5788, 126.9800),
+        )
+        val schedules = FakeSchedules(Result.success(detail.copy(missionDescription = "일정 쪽 설명")))
+
+        val filled = viewModel(schedules, missions = FakeMissions(Result.success(located)), scheduleRepository = schedules)
+            .uiState.value.detail.detail!!
+
+        assertEquals(GeoLocation(37.5788, 126.9800), filled.location)
+        // 미션 상세의 설명을 먼저 쓴다
+        assertEquals("덕수궁 돌담길을 따라 걷는 미션", filled.description)
+    }
+
+    @Test
+    fun 좌표가_없으면_지도를_숨기고_미션을_못_불러오면_일정의_미션_설명을_쓴다() {
+        val schedules = FakeSchedules(Result.success(detail.copy(missionDescription = "일정 쪽 설명")))
+
+        // 기본 미션은 좌표·설명이 없다
+        val noCoordinates = viewModel(schedules, missions = FakeMissions(), scheduleRepository = schedules)
+            .uiState.value.detail.detail!!
+        val missionFailed = viewModel(schedules, missions = FakeMissions(Result.failure(MissionNotFoundException())), scheduleRepository = schedules)
+            .uiState.value.detail.detail!!
+
+        assertNull(noCoordinates.location)
+        assertEquals("일정 쪽 설명", noCoordinates.description)
+        assertNull(missionFailed.location)
+        assertEquals("일정 쪽 설명", missionFailed.description)
     }
 
     @Test

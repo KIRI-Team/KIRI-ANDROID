@@ -86,12 +86,14 @@ fun MissionDetailScreen(
     val onRetry = { onEvent(DetailUiEvent.RetryClicked) }
     val onRecord = { onEvent(DetailUiEvent.RecordClicked) }
     val detail = state.detail
+    // 장소 지도를 손가락으로 움직이는 동안에는 화면이 세로로 스크롤되지 않게 한다
+    var mapTouching by remember { mutableStateOf(false) }
     Column(
         modifier
             .fillMaxSize()
             .background(KiriColor.Bg.Base)
             .testTag(if (discovery) "mission_preview_screen" else "mission_detail_screen")
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(rememberScrollState(), enabled = !mapTouching)
     ) {
         if (detail == null) {
             if (showAppBar) KiriDetailAppBar(placeholderTitle, onBack)
@@ -117,6 +119,7 @@ fun MissionDetailScreen(
                 state.memoriesSelected,
                 calendarHeader,
                 showAppBar,
+                onMapTouchingChange = { mapTouching = it },
                 // 버킷 저장 버튼은 상단 박스 안, 정보 박스 아래에 둔다 (박스 밖 회색 배경으로 넘어가지 않게)
                 footer = if (discovery && discoverySaveLabel != null) {
                     {
@@ -324,6 +327,7 @@ private fun DetailHeader(
     memoriesSelected: Boolean = false,
     calendarHeader: CalendarDetailHeader? = null,
     showAppBar: Boolean = true,
+    onMapTouchingChange: (Boolean) -> Unit = {},
     // 정보 박스 아래, 상단 박스 안쪽에 붙일 내용 (미션 미리보기의 버킷 저장 버튼)
     footer: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
@@ -444,6 +448,25 @@ private fun DetailHeader(
                         }
                     }
                 }
+            // Figma 11886:2450 (A안): 설명 문단(Body/Medium, text-secondary)과 장소 지도(가로 꽉 참 × 183)를
+            // 정보 박스 위에 22 간격으로 둔다. 설명이 없으면 문단을, 좌표가 없으면 지도를 숨긴다
+            detail.description?.let { description ->
+                Spacer(Modifier.height(22.dp))
+                Text(
+                    description,
+                    Modifier.testTag("mission_description"),
+                    color = KiriColor.Text.Secondary,
+                    style = KiriDetailTypography.Small,
+                )
+            }
+            detail.location?.let { location ->
+                Spacer(Modifier.height(22.dp))
+                MissionLocationMap(
+                    location,
+                    onMapTouchingChange,
+                    Modifier.fillMaxWidth().height(183.dp),
+                )
+            }
             Spacer(Modifier.height(22.dp))
             Column(
                 Modifier.fillMaxWidth()
