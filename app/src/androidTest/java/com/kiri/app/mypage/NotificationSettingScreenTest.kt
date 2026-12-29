@@ -34,20 +34,20 @@ class NotificationSettingScreenTest {
     }
 
     @Test
-    fun 설정과_발송_시각_안내가_보이고_토글을_누르면_이벤트를_전달한다() {
+    fun 설정과_발송_시각_안내가_보이고_누르면_이벤트를_전달한다() {
         setContent(NotificationSettingUiState())
 
-        composeTestRule.onNodeWithText("현재 알림 발송 시각 : 오전 9시").assertIsDisplayed()
+        composeTestRule.onNodeWithText("정기 알림 시간 설정").assertIsDisplayed()
+        composeTestRule.onNodeWithText("현재 알림 발송 시각 : 오후 8시").assertIsDisplayed()
         composeTestRule.onNodeWithText("푸시 알림을 꺼도 앱 안의 알림함에서 소식을 확인할 수 있어요.").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("notification_regular_toggle").assertDoesNotExist()
         composeTestRule.onNodeWithTag("notification_all_toggle").assertIsOn().performClick()
-        composeTestRule.onNodeWithTag("notification_regular_toggle").assertIsOn().performClick()
         composeTestRule.onNodeWithTag("notification_regular_time").performClick()
         composeTestRule.onNodeWithTag("kiri_back_button").performClick()
 
         assertEquals(
             listOf(
                 NotificationSettingUiEvent.AllToggled,
-                NotificationSettingUiEvent.RegularToggled,
                 NotificationSettingUiEvent.RegularTimeClicked,
                 NotificationSettingUiEvent.BackClicked,
             ),
@@ -56,19 +56,18 @@ class NotificationSettingScreenTest {
     }
 
     @Test
-    fun 전체_알림이_꺼지면_정기_알림과_발송_시각을_누를_수_없다() {
+    fun 전체_알림이_꺼지면_발송_시각을_누를_수_없다() {
         setContent(NotificationSettingUiState(allEnabled = false))
 
         composeTestRule.onNodeWithTag("notification_all_toggle").assertIsOff().assertIsEnabled()
-        composeTestRule.onNodeWithTag("notification_regular_toggle").assertIsNotEnabled()
         composeTestRule.onNodeWithTag("notification_regular_time").assertIsNotEnabled()
     }
 
     @Test
-    fun 정기_알림만_꺼지면_발송_시각만_누를_수_없다() {
-        setContent(NotificationSettingUiState(regularEnabled = false))
+    fun 불러오거나_저장하는_중에는_설정을_바꿀_수_없다() {
+        setContent(NotificationSettingUiState(isSaving = true))
 
-        composeTestRule.onNodeWithTag("notification_regular_toggle").assertIsOff().assertIsEnabled()
+        composeTestRule.onNodeWithTag("notification_all_toggle").assertIsNotEnabled()
         composeTestRule.onNodeWithTag("notification_regular_time").assertIsNotEnabled()
     }
 }

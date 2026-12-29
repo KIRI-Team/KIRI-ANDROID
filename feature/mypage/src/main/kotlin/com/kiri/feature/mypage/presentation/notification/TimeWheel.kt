@@ -70,18 +70,20 @@ internal fun TimeWheel(
     onValueChange: (Int) -> Unit,
     testTag: String,
     modifier: Modifier = Modifier,
+    // 고를 수 있는 첫 값. start 부터 count 개(start ~ start + count - 1)를 보여준다
+    start: Int = 0,
 ) {
-    val state = rememberLazyListState(initialFirstVisibleItemIndex = wheelStartIndex(initialValue, count))
+    val state = rememberLazyListState(initialFirstVisibleItemIndex = wheelStartIndex(initialValue, count, start))
     val itemPx = with(LocalDensity.current) { ItemHeight.roundToPx() }
     val currentOnValueChange by rememberUpdatedState(onValueChange)
     // 가운데에 가장 가까운 숫자. 넘기는 중에도 늘 정수 값이라 저장을 언제 눌러도 두 숫자 사이 값이 나오지 않는다
-    val selected by remember(state, itemPx, count) {
+    val selected by remember(state, itemPx, count, start) {
         derivedStateOf {
-            wheelValue(nearestWheelIndex(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset, itemPx), count)
+            wheelValue(nearestWheelIndex(state.firstVisibleItemIndex, state.firstVisibleItemScrollOffset, itemPx), count, start)
         }
     }
 
-    LaunchedEffect(state, itemPx, count) {
+    LaunchedEffect(state, itemPx, count, start) {
         snapshotFlow { selected }.distinctUntilChanged().collect { currentOnValueChange(it) }
     }
     LaunchedEffect(state, itemPx) {
@@ -119,7 +121,7 @@ internal fun TimeWheel(
                         },
                     contentAlignment = Alignment.CenterStart,
                 ) {
-                    Text(text = twoDigits(wheelValue(index, count)), style = WheelTextStyle)
+                    Text(text = twoDigits(wheelValue(index, count, start)), style = WheelTextStyle)
                 }
             }
         }
@@ -162,10 +164,10 @@ private suspend fun LazyListState.settle(itemPx: Int) {
 internal fun nearestWheelIndex(firstIndex: Int, firstOffsetPx: Int, itemPx: Int): Int =
     if (itemPx > 0 && firstOffsetPx * 2 >= itemPx) firstIndex + 1 else firstIndex
 
-internal fun wheelValue(index: Int, count: Int): Int = index.mod(count)
+internal fun wheelValue(index: Int, count: Int, start: Int = 0): Int = start + index.mod(count)
 
 // 반복해 둔 목록의 가운데쯤에서 value 가 가운데 오도록 시작한다
-internal fun wheelStartIndex(value: Int, count: Int): Int = (LOOPS / 2) * count + value.mod(count)
+internal fun wheelStartIndex(value: Int, count: Int, start: Int = 0): Int = (LOOPS / 2) * count + (value - start).mod(count)
 
 private fun twoDigits(value: Int) = value.toString().padStart(2, '0')
 

@@ -1,5 +1,6 @@
 package com.kiri.feature.mypage.presentation.notification
 
+import android.widget.Toast
 import com.kiri.uikit.color.KiriColorMode
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -24,6 +25,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -55,11 +57,16 @@ fun NotificationSettingRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
+    val context = LocalContext.current
 
     LaunchedEffect(viewModel) {
         viewModel.effect.collect { effect ->
             when (effect) {
                 NotificationSettingUiEffect.NavigateBack -> currentOnNavigateBack()
+                NotificationSettingUiEffect.ShowLoadError ->
+                    Toast.makeText(context, "알림 설정을 불러오지 못했어요.", Toast.LENGTH_SHORT).show()
+                NotificationSettingUiEffect.ShowSaveError ->
+                    Toast.makeText(context, "알림 설정을 저장하지 못했어요. 잠시 후 다시 시도해주세요.", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -67,7 +74,7 @@ fun NotificationSettingRoute(
     NotificationSettingScreen(modifier = modifier, state = state, onEvent = viewModel::onEvent)
 }
 
-// 알림 설정. 전체 알림과 정기 알림(발송 시각)을 켜고 끈다
+// 알림 설정. 전체 푸시 알림을 켜고 끄고, 오늘의 질문 알림 발송 시각을 고른다
 @Composable
 fun NotificationSettingScreen(
     state: NotificationSettingUiState,
@@ -90,18 +97,18 @@ fun NotificationSettingScreen(
                 checked = state.allEnabled,
                 onToggle = { onEvent(NotificationSettingUiEvent.AllToggled) },
                 testTag = "notification_all_toggle",
+                enabled = state.canToggleAll,
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp),
             )
             Column(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                ToggleRow(
-                    title = "정기 알림 시간 설정",
-                    checked = state.regularEnabled,
-                    onToggle = { onEvent(NotificationSettingUiEvent.RegularToggled) },
-                    testTag = "notification_regular_toggle",
-                    enabled = state.canChangeRegular,
+                // 서버에 정기 알림만 끄는 설정이 없어 토글 없이 제목만 둔다. 전체 알림이 꺼지면 함께 흐려진다
+                Text(
+                    text = "정기 알림 시간 설정",
+                    modifier = Modifier.alpha(if (state.allEnabled) 1f else DISABLED_ALPHA),
+                    style = ToggleTitleStyle,
                 )
                 RegularTimeRow(
                     timeText = state.regularTimeText,
@@ -151,13 +158,7 @@ private fun ToggleRow(
         Text(
             text = title,
             modifier = Modifier.alpha(if (enabled) 1f else DISABLED_ALPHA),
-            style = TextStyle(
-                color = KiriColor.Text.Strong,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Medium,
-                lineHeight = 27.sp,
-                letterSpacing = (-0.04).em,
-            ),
+            style = ToggleTitleStyle,
         )
         MypageToggle(
             checked = checked,
@@ -167,6 +168,15 @@ private fun ToggleRow(
         )
     }
 }
+
+private val ToggleTitleStyle: TextStyle
+    @Composable get() = TextStyle(
+        color = KiriColor.Text.Strong,
+        fontSize = 18.sp,
+        fontWeight = FontWeight.Medium,
+        lineHeight = 27.sp,
+        letterSpacing = (-0.04).em,
+    )
 
 @Composable
 private fun RegularTimeRow(
