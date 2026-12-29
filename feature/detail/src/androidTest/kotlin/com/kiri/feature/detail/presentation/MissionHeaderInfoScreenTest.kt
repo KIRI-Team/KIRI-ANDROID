@@ -136,6 +136,24 @@ class MissionHeaderInfoScreenTest {
     }
 
     @Test
+    fun missionDetailHidesParticipationStatus() {
+        showPreview(weekly)
+
+        compose.onNodeWithText("참여상태", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("김주연").assertDoesNotExist()
+    }
+
+    @Test
+    fun appointmentDetailStillShowsParticipationStatus() {
+        compose.setContent {
+            KiriTheme { MissionDetailScreen(DetailUiState(false, figmaDetailSample()), {}) }
+        }
+
+        compose.onNodeWithText("참여상태", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("김주연").assertIsDisplayed()
+    }
+
+    @Test
     fun scheduleDetailShowsPlaceNameWhenAddressMissing() {
         compose.setContent {
             KiriTheme { MissionDetailScreen(DetailUiState(false, figmaDetailSample().copy(place = "여의도 한강공원")), {}) }
