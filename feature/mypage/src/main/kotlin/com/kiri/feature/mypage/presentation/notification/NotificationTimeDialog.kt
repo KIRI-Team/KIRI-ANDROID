@@ -1,5 +1,6 @@
 package com.kiri.feature.mypage.presentation.notification
 
+import com.kiri.domain.notification.model.NotificationSetting
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -40,7 +41,7 @@ import com.kiri.uikit.color.KiriColor
 import java.time.LocalTime
 
 // 정기 알림 발송 시각을 고르는 팝업 (Figma 시간설정 modal 11013:72775).
-// 시(0~23)와 분(0~59) 칸을 위·아래로 넘겨 고르고, 저장을 눌러야 바뀐다. 취소·X·바깥 탭·뒤로가기는 그대로 닫는다
+// 시(9~21, 서버가 받는 09:00~21:59 범위)와 분(0~59) 칸을 위·아래로 넘겨 고르고, 저장을 눌러야 바뀐다. 취소·X·바깥 탭·뒤로가기는 그대로 닫는다
 @Composable
 internal fun NotificationTimeDialog(
     currentTime: LocalTime,
@@ -48,8 +49,10 @@ internal fun NotificationTimeDialog(
     onSave: (LocalTime) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var hour by remember { mutableIntStateOf(currentTime.hour) }
-    var minute by remember { mutableIntStateOf(currentTime.minute) }
+    // 범위 밖 시각이 들어와도 휠이 고를 수 있는 값에서 시작하도록 맞춘다
+    val initialTime = remember(currentTime) { NotificationSetting.clampReminderTime(currentTime) }
+    var hour by remember { mutableIntStateOf(initialTime.hour) }
+    var minute by remember { mutableIntStateOf(initialTime.minute) }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -118,15 +121,16 @@ internal fun NotificationTimeDialog(
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         TimeWheel(
-                            count = 24,
-                            initialValue = currentTime.hour,
+                            count = REMINDER_HOUR_COUNT,
+                            start = NotificationSetting.REMINDER_EARLIEST.hour,
+                            initialValue = initialTime.hour,
                             unit = "시",
                             onValueChange = { hour = it },
                             testTag = "notification_time_hour",
                         )
                         TimeWheel(
                             count = 60,
-                            initialValue = currentTime.minute,
+                            initialValue = initialTime.minute,
                             unit = "분",
                             onValueChange = { minute = it },
                             testTag = "notification_time_minute",
@@ -151,6 +155,10 @@ internal fun NotificationTimeDialog(
         }
     }
 }
+
+// 9시부터 21시까지
+private val REMINDER_HOUR_COUNT =
+    NotificationSetting.REMINDER_LATEST.hour - NotificationSetting.REMINDER_EARLIEST.hour + 1
 
 @Preview
 @Composable

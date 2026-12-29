@@ -77,8 +77,8 @@ class NotificationTimeDialogTest {
     }
 
     @Test
-    fun 처음에서_아래로_넘기면_마지막_값으로_이어진다() {
-        show(LocalTime.of(0, 0))
+    fun 시는_9시부터_21시까지만_고를_수_있어_9시에서_아래로_넘기면_21시로_이어진다() {
+        show(LocalTime.of(9, 0))
 
         compose.onNodeWithTag("notification_time_hour").performTouchInput {
             val drag = viewConfiguration.touchSlop + 20.dp.toPx()
@@ -86,7 +86,15 @@ class NotificationTimeDialogTest {
         }
         compose.waitForIdle()
 
-        compose.onNodeWithTag("notification_time_hour").assertContentDescriptionEquals("23시")
+        compose.onNodeWithTag("notification_time_hour").assertContentDescriptionEquals("21시")
+    }
+
+    @Test
+    fun 허용_범위_밖_시각이_들어오면_가장_가까운_허용_시각에서_시작한다() {
+        show(LocalTime.of(23, 30))
+
+        compose.onNodeWithTag("notification_time_hour").assertContentDescriptionEquals("21시")
+        compose.onNodeWithTag("notification_time_minute").assertContentDescriptionEquals("59분")
     }
 
     @Test

@@ -35,4 +35,16 @@ class TimeWheelTest {
         assert(start > 24 * 100)
         assertEquals(0, wheelValue(wheelStartIndex(value = 0, count = 60), 60))
     }
+
+    @Test
+    fun 시작값을_정하면_그_값부터_count_개를_돌려_보여준다() {
+        // 알림 시각의 시 칸: 9시부터 21시까지 13개
+        assertEquals(9, wheelValue(0, 13, start = 9))
+        assertEquals(21, wheelValue(12, 13, start = 9))
+        assertEquals(9, wheelValue(13, 13, start = 9))
+        assertEquals(21, wheelValue(-1, 13, start = 9))
+
+        assertEquals(20, wheelValue(wheelStartIndex(value = 20, count = 13, start = 9), 13, start = 9))
+        assertEquals(9, wheelValue(wheelStartIndex(value = 9, count = 13, start = 9), 13, start = 9))
+    }
 }
