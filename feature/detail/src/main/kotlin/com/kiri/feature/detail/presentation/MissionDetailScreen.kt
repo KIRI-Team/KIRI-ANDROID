@@ -1,6 +1,5 @@
 package com.kiri.feature.detail.presentation
 
-import com.kiri.uikit.color.lightOnlyTint
 import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,7 +32,6 @@ import androidx.compose.ui.unit.sp
 import com.kiri.domain.mission.model.MissionDetail
 import com.kiri.domain.mission.repository.MissionReview
 import com.kiri.domain.common.kiriToday
-import com.kiri.feature.detail.R as DetailR
 import com.kiri.feature.detail.model.*
 import com.kiri.uikit.R as UiR
 import com.kiri.uikit.color.KiriColor
@@ -373,7 +371,10 @@ private fun DetailHeader(
             Spacer(Modifier.height(11.dp))
             Text(detail.title, color = KiriColor.Text.Strong, style = KiriDetailTypography.Display)
             Spacer(Modifier.height(4.dp))
-            if (calendarHeader?.collapseParticipants == true) {
+            // 미션 상세(플레이스·홈에서 연 미리보기)는 약속이 아니라 참여상태가 없으므로 보여주지 않는다 (Figma 11886:2450)
+            if (discovery) {
+                Unit
+            } else if (calendarHeader?.collapseParticipants == true) {
                 ParticipantCheckLine(detail)
             } else if (memorySubmitted) {
                 Text(
@@ -419,25 +420,13 @@ private fun DetailHeader(
                                 color = KiriColor.Text.Primary,
                                 style = KiriDetailTypography.Body,
                             )
-                            if (participant.participating) {
-                                if (discovery)
-                                    Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-                                        Image(
-                                            painterResource(
-                                                DetailR.drawable.detail_participant_check
-                                            ),
-                                            "참여",
-                                            Modifier.size(22.dp),
-                                            colorFilter = lightOnlyTint(KiriColor.Icon.Secondary),
-                                        )
-                                    }
-                                else
-                                    Image(
-                                        painterResource(UiR.drawable.kiri_detail_check),
-                                        "참여",
-                                        Modifier.size(18.dp),
-                                    )
-                            } else
+                            if (participant.participating)
+                                Image(
+                                    painterResource(UiR.drawable.kiri_detail_check),
+                                    "참여",
+                                    Modifier.size(18.dp),
+                                )
+                            else
                                 Text(
                                     "미참여",
                                     color = KiriColor.Text.Tertiary,
@@ -449,7 +438,8 @@ private fun DetailHeader(
             // Figma 11886:2450 (A안): 설명 문단(Body/Medium, text-secondary)과 사진(시안의 지도 자리, 가로 꽉 참 × 183)을
             // 정보 줄 위에 22 간격으로 둔다. 설명이 없으면 문단을 숨긴다
             detail.description?.let { description ->
-                Spacer(Modifier.height(22.dp))
+                // 참여상태가 없으면 시안처럼 제목 바로 아래(제목과 11 간격)에 둔다
+                Spacer(Modifier.height(if (discovery) 7.dp else 22.dp))
                 Text(
                     description,
                     Modifier.testTag("mission_description"),
