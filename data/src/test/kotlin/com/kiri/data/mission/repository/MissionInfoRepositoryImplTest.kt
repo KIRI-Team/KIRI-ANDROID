@@ -8,7 +8,10 @@ import com.kiri.domain.mission.model.MissionGuide
 import com.kiri.domain.mission.model.MissionNotFoundException
 import com.kiri.domain.mission.model.MissionPlace
 import com.kiri.domain.mission.model.MissionStatus
+import com.kiri.domain.mission.model.NearestSubway
+import com.kiri.domain.mission.model.RecommendationAnswer
 import com.kiri.domain.mission.model.WalkingLevel
+import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
@@ -79,6 +82,57 @@ class MissionInfoRepositoryImplTest {
     }
 
     @Test
+    fun 이번_주_미션의_추천_이유와_가까운_지하철_출구를_읽는다() = runTest {
+        enqueue(200, WEEKLY)
+
+        val mission = repository().getMission(130).getOrThrow()
+
+        assertTrue(mission.weeklyMission)
+        assertEquals(NearestSubway("안국역", listOf("3호선"), "1", 812), mission.place?.nearestSubway)
+        assertEquals("https://map.naver.com/p/search/%EA%B5%AD%EB%A6%BD", mission.place?.mapUrl)
+        val reason = mission.recommendationReason!!
+        assertEquals(RecommendationAnswer(3, "마마", "https://cdn.kiri.app/characters/mother.png", false, true, "미술관에서 그림 구경하기"), reason.headline)
+        assertEquals("이번 주 가족과 함께 한 시간의 여유가 생기면 무엇을 하고 싶나요?", reason.question)
+        assertEquals(LocalDate.of(2026, 12, 17), reason.questionDate)
+        assertEquals(listOf("마마", "딸", "빠빠"), reason.answers.map { it.nickname })
+        // 답하지 않은 구성원은 답변 없이 남긴다
+        assertEquals(RecommendationAnswer(4, "빠빠", "https://cdn.kiri.app/characters/father.png", false, false, null), reason.answers[2])
+        assertTrue(reason.answers[1].isMe)
+    }
+
+    @Test
+    fun 이번_주_미션이_아니거나_대표_답변이_비면_추천_이유를_숨기고_역_이름이_없으면_지하철을_숨긴다() = runTest {
+        // 이번 주 미션이 아닌데 추천 이유가 오는 경우
+        enqueue(200, WEEKLY.replace("\"weeklyMission\": true", "\"weeklyMission\": false"))
+        // 대표 답변이 비어 있는 경우
+        enqueue(200, WEEKLY.replace("\"answer\": \"미술관에서 그림 구경하기\"", "\"answer\": \" \""))
+        // 역 이름이 비어 있는 경우
+        enqueue(200, WEEKLY.replace("\"stationName\": \"안국역\"", "\"stationName\": \"\""))
+        val repository = repository()
+
+        val notWeekly = repository.getMission(130).getOrThrow()
+        val blankHeadline = repository.getMission(130).getOrThrow()
+        val noStation = repository.getMission(130).getOrThrow()
+
+        assertNull(notWeekly.recommendationReason)
+        assertTrue(blankHeadline.weeklyMission)
+        assertNull(blankHeadline.recommendationReason)
+        assertNull(noStation.place!!.nearestSubway)
+    }
+
+    @Test
+    fun 새_필드가_없는_예전_응답도_읽는다() = runTest {
+        enqueue(200, SUCCESS)
+
+        val mission = repository().getMission(130).getOrThrow()
+
+        assertEquals(false, mission.weeklyMission)
+        assertNull(mission.recommendationReason)
+        assertNull(mission.place!!.nearestSubway)
+        assertNull(mission.place!!.mapUrl)
+    }
+
+    @Test
     fun 비어_있거나_앱이_모르는_값은_정보_없음으로_둔다() = runTest {
         enqueue(
             200,
@@ -124,6 +178,40 @@ class MissionInfoRepositoryImplTest {
     }
 
     private companion object {
+        // 명세의 이번 주 미션 응답 예시 (추천 이유·가까운 지하철 출구 포함)
+        const val WEEKLY = """{
+  "isSuccess": true,
+  "code": "MISSION200_2",
+  "message": "미션 상세 조회 성공",
+  "result": {
+    "missionId": 130,
+    "title": "국립현대미술관 서울 관람하기",
+    "place": {
+      "placeId": 52,
+      "name": "국립현대미술관 서울",
+      "address": "서울특별시 종로구 삼청로 30",
+      "latitude": 37.5786,
+      "longitude": 126.98,
+      "mapUrl": "https://map.naver.com/p/search/%EA%B5%AD%EB%A6%BD",
+      "nearestSubway": { "stationName": "안국역", "lines": ["3호선"], "exitNo": "1", "distanceMeters": 812 }
+    },
+    "steps": [],
+    "bucketState": "NONE",
+    "reviewCount": 0,
+    "weeklyMission": true,
+    "recommendationReason": {
+      "headline": { "memberId": 3, "nickname": "마마", "familyRole": "MOTHER", "characterImageUrl": "https://cdn.kiri.app/characters/mother.png", "isMe": false, "isAnswered": true, "answer": "미술관에서 그림 구경하기" },
+      "question": "이번 주 가족과 함께 한 시간의 여유가 생기면 무엇을 하고 싶나요?",
+      "questionDate": "2026-12-17",
+      "answers": [
+        { "memberId": 3, "nickname": "마마", "familyRole": "MOTHER", "characterImageUrl": "https://cdn.kiri.app/characters/mother.png", "isMe": false, "isAnswered": true, "answer": "미술관에서 그림 구경하기" },
+        { "memberId": 5, "nickname": "딸", "familyRole": "DAUGHTER", "characterImageUrl": "https://cdn.kiri.app/characters/daughter.png", "isMe": true, "isAnswered": true, "answer": "전시 보고 카페 가기" },
+        { "memberId": 4, "nickname": "빠빠", "familyRole": "FATHER", "characterImageUrl": "https://cdn.kiri.app/characters/father.png", "isMe": false, "isAnswered": false, "answer": null }
+      ]
+    }
+  }
+}"""
+
         // 명세의 성공 응답 예시
         const val SUCCESS = """{
   "isSuccess": true,

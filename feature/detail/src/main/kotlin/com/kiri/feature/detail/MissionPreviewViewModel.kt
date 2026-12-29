@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kiri.domain.mission.model.DetailSuggestion
 import com.kiri.domain.mission.model.MissionDetail
-import com.kiri.domain.mission.model.GeoLocation
 import com.kiri.domain.mission.model.MissionPreview
 import com.kiri.domain.mission.model.MissionBucketState
 import com.kiri.domain.mission.model.MissionInfo
@@ -134,6 +133,12 @@ private fun MissionInfo.toPreview() = MissionPreview(
         essentials = emptyList(),
         nearby = emptyList(), walkingLevel = walkingLevel?.label, durationMaxMinutes = durationMaxMinutes,
         description = description?.takeIf(String::isNotBlank),
-        location = place?.let { GeoLocation.of(it.latitude, it.longitude) },
+        imageUrl = imageUrl?.takeIf(String::isNotBlank),
+        imageSource = imageSource?.takeIf { !imageUrl.isNullOrBlank() && it.isNotBlank() },
+        address = place?.address?.takeIf(String::isNotBlank),
+        subway = place?.nearestSubway,
+        mapUrl = place?.mapUrl,
+        weeklyMission = weeklyMission,
+        recommendationReason = recommendationReason,
     ),
 )

@@ -30,8 +30,6 @@ googleServices = "4.5.0"
 firebaseBom = "34.0.0"
 # 이미지 로딩. 3.3.0 은 Kotlin 2.2 로 빌드되어 현재 Kotlin(2.2.21)에서 읽을 수 있다
 coil = "3.3.0"
-# 상세 화면 장소 지도. 네이버 저장소(settings.gradle.kts)에서 받는다
-naverMapSdk = "3.24.3"
 
 [libraries]
 android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
@@ -87,10 +85,6 @@ kotlin-serialization-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-ser
 # 이미지 로딩 (Coil 3 + OkHttp 네트워크)
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
-
-# 네이버 지도. SDK 가 okhttp-brotli 4.x 를 함께 가져오므로 앱의 OkHttp 5 와 같은 버전으로 맞춘다
-naver-map-sdk = { module = "com.naver.maps:map-sdk", version.ref = "naverMapSdk" }
-okhttp-brotli = { module = "com.squareup.okhttp3:okhttp-brotli", version.ref = "okhttp" }
 
 # Firebase (버전은 BOM 이 맞춘다)
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }

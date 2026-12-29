@@ -86,14 +86,12 @@ fun MissionDetailScreen(
     val onRetry = { onEvent(DetailUiEvent.RetryClicked) }
     val onRecord = { onEvent(DetailUiEvent.RecordClicked) }
     val detail = state.detail
-    // 장소 지도를 손가락으로 움직이는 동안에는 화면이 세로로 스크롤되지 않게 한다
-    var mapTouching by remember { mutableStateOf(false) }
     Column(
         modifier
             .fillMaxSize()
             .background(KiriColor.Bg.Base)
             .testTag(if (discovery) "mission_preview_screen" else "mission_detail_screen")
-            .verticalScroll(rememberScrollState(), enabled = !mapTouching)
+            .verticalScroll(rememberScrollState())
     ) {
         if (detail == null) {
             if (showAppBar) KiriDetailAppBar(placeholderTitle, onBack)
@@ -119,7 +117,6 @@ fun MissionDetailScreen(
                 state.memoriesSelected,
                 calendarHeader,
                 showAppBar,
-                onMapTouchingChange = { mapTouching = it },
                 // 버킷 저장 버튼은 상단 박스 안, 정보 박스 아래에 둔다 (박스 밖 회색 배경으로 넘어가지 않게)
                 footer = if (discovery && discoverySaveLabel != null) {
                     {
@@ -327,7 +324,6 @@ private fun DetailHeader(
     memoriesSelected: Boolean = false,
     calendarHeader: CalendarDetailHeader? = null,
     showAppBar: Boolean = true,
-    onMapTouchingChange: (Boolean) -> Unit = {},
     // 정보 박스 아래, 상단 박스 안쪽에 붙일 내용 (미션 미리보기의 버킷 저장 버튼)
     footer: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
@@ -347,6 +343,8 @@ private fun DetailHeader(
             val badge =
                 calendarHeader?.badge
                     ?: when {
+                        // Figma 11886:2450: 내 가족의 이번 주 미션이면 "이번 주 미션"
+                        discovery && detail.weeklyMission -> "이번 주 미션"
                         discovery -> if (curated) "끼리추천" else "추천 활동"
                         detail.completed -> "완료한 미션이에요!"
                         detail.date == today -> "약속 당일이에요!"
@@ -448,8 +446,8 @@ private fun DetailHeader(
                         }
                     }
                 }
-            // Figma 11886:2450 (A안): 설명 문단(Body/Medium, text-secondary)과 장소 지도(가로 꽉 참 × 183)를
-            // 정보 박스 위에 22 간격으로 둔다. 설명이 없으면 문단을, 좌표가 없으면 지도를 숨긴다
+            // Figma 11886:2450 (A안): 설명 문단(Body/Medium, text-secondary)과 사진(시안의 지도 자리, 가로 꽉 참 × 183)을
+            // 정보 줄 위에 22 간격으로 둔다. 설명이 없으면 문단을 숨긴다
             detail.description?.let { description ->
                 Spacer(Modifier.height(22.dp))
                 Text(
@@ -459,25 +457,20 @@ private fun DetailHeader(
                     style = KiriDetailTypography.Small,
                 )
             }
-            detail.location?.let { location ->
-                Spacer(Modifier.height(22.dp))
-                MissionLocationMap(
-                    location,
-                    onMapTouchingChange,
-                    Modifier.fillMaxWidth().height(183.dp),
-                )
-            }
             Spacer(Modifier.height(22.dp))
-            Column(
-                Modifier.fillMaxWidth()
-                    .background(KiriColor.Bg.Secondary, RoundedCornerShape(8.dp))
-                    .padding(start = 26.dp, end = 26.dp, top = 17.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                // KIRI/Activity Detail (Handoff 9898:21885): 장소·예상 걸음수·활동시간을 한 줄씩
-                InfoText("장소   I   ${detail.place ?: "미정"}")
-                InfoText("예상 걸음수 I ${detail.stepsLabel}")
-                InfoText("활동시간 I ${detail.durationLabel}")
+            MissionPhoto(
+                detail.imageUrl,
+                detail.imageSource,
+                detail.title,
+                Modifier.fillMaxWidth().height(183.dp),
+            )
+            // Figma 11886:2480: 장소·지하철·활동시간·걸음수를 아이콘과 한 줄씩 (사진 아래 22)
+            Spacer(Modifier.height(22.dp))
+            MissionInfoRows(detail)
+            // Figma 11889:2605: 이번 주 미션의 추천 이유 (정보 줄 아래 24)
+            detail.recommendationReason?.takeIf { detail.weeklyMission }?.let { reason ->
+                Spacer(Modifier.height(24.dp))
+                RecommendationReasonRow(reason)
             }
             if (!discovery && calendarHeader?.showRecord == true) {
                 Spacer(Modifier.height(16.dp))
@@ -618,11 +611,6 @@ private object WindowOriginPositionProvider : PopupPositionProvider {
         layoutDirection: LayoutDirection,
         popupContentSize: IntSize,
     ) = IntOffset.Zero
-}
-
-@Composable
-private fun InfoText(text: String) {
-    Text(text, color = KiriColor.Text.Primary, style = KiriDetailTypography.Body)
 }
 
 @Composable

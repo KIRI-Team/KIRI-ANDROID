@@ -139,7 +139,7 @@ class ServerScheduleDetailScreenTest {
         compose.onNodeWithText("미참여").assertIsDisplayed()
         // 활동 정보 상자는 장소·걸음수·활동시간만 보여준다 (Handoff 9898:21885)
         compose.onNodeWithText("시작 시간", substring = true).assertDoesNotExist()
-        compose.onNodeWithText("장소   I   미정").assertIsDisplayed()
+        compose.onNodeWithText("장소 미정").assertIsDisplayed()
     }
 
     @Test
@@ -171,9 +171,9 @@ class ServerScheduleDetailScreenTest {
         }
 
         compose.onNodeWithText("국립현대미술관 서울 관람하기").assertIsDisplayed()
-        compose.onNodeWithText("장소   I   국립현대미술관 서울").assertIsDisplayed()
-        compose.onNodeWithText("예상 걸음수 I 보통").assertIsDisplayed()
-        compose.onNodeWithText("활동시간 I 1시간 ~ 2시간").assertIsDisplayed()
+        compose.onNodeWithText("국립현대미술관 서울").assertIsDisplayed()
+        compose.onNodeWithText("걷기량 보통").assertIsDisplayed()
+        compose.onNodeWithText("활동시간 1시간 ~ 2시간").assertIsDisplayed()
         compose.onNodeWithText("상설 전시 관람하기").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("사전 예약").performScrollTo().assertIsDisplayed()
     }

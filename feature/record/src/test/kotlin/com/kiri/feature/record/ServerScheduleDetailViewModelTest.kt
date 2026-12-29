@@ -7,7 +7,6 @@ import com.kiri.domain.schedule.usecase.GetScheduleEditAccessUseCase
 import com.kiri.domain.schedule.model.ScheduleUpdate
 import com.kiri.domain.mission.model.DetailParticipant
 import com.kiri.domain.mission.model.DetailSuggestion
-import com.kiri.domain.mission.model.GeoLocation
 import com.kiri.domain.mission.model.MissionBucketState
 import com.kiri.domain.mission.model.MissionGuide
 import com.kiri.domain.mission.model.MissionInfo
@@ -26,6 +25,7 @@ import com.kiri.domain.schedule.model.ConditionCustomUnavailableException
 import com.kiri.domain.schedule.model.NotFinalParticipantException
 import com.kiri.domain.schedule.repository.ScheduleConditionRepository
 import com.kiri.domain.mission.model.NearbyPlace
+import com.kiri.domain.mission.model.NearestSubway
 import com.kiri.domain.schedule.repository.ScheduleNearbyRepository
 import com.kiri.domain.schedule.model.CalendarSchedule
 import com.kiri.domain.family.model.NoFamilyException
@@ -553,34 +553,51 @@ class ServerScheduleDetailViewModelTest {
     }
 
     @Test
-    fun 미션_장소_좌표와_설명을_지도와_설명_문단에_넘긴다() {
+    fun 미션_장소_정보와_설명을_상세_상단에_넘긴다() {
         val located = mission.copy(
             description = "덕수궁 돌담길을 따라 걷는 미션",
-            place = MissionPlace(52, "국립현대미술관 서울", "서울특별시 종로구 삼청로 30", 37.5788, 126.9800),
+            imageUrl = "https://cdn/mmca.jpg",
+            imageSource = "한국관광공사 (공공누리 제1유형)",
+            place = MissionPlace(
+                52, "국립현대미술관 서울", "서울특별시 종로구 삼청로 30", 37.5788, 126.9800,
+                nearestSubway = NearestSubway("안국역", listOf("3호선"), "1", 812),
+                mapUrl = "https://map.naver.com/p/search/%EA%B5%AD",
+            ),
+            // 일정 상세에는 이번 주 미션 배지·추천 이유를 쓰지 않는다
+            weeklyMission = true,
         )
         val schedules = FakeSchedules(Result.success(detail.copy(missionDescription = "일정 쪽 설명")))
 
         val filled = viewModel(schedules, missions = FakeMissions(Result.success(located)), scheduleRepository = schedules)
             .uiState.value.detail.detail!!
 
-        assertEquals(GeoLocation(37.5788, 126.9800), filled.location)
         // 미션 상세의 설명을 먼저 쓴다
         assertEquals("덕수궁 돌담길을 따라 걷는 미션", filled.description)
+        assertEquals("서울특별시 종로구 삼청로 30", filled.address)
+        assertEquals("https://cdn/mmca.jpg", filled.imageUrl)
+        assertEquals("한국관광공사 (공공누리 제1유형)", filled.imageSource)
+        assertEquals(NearestSubway("안국역", listOf("3호선"), "1", 812), filled.subway)
+        assertEquals("https://map.naver.com/p/search/%EA%B5%AD", filled.mapUrl)
+        assertFalse(filled.weeklyMission)
+        assertNull(filled.recommendationReason)
     }
 
     @Test
-    fun 좌표가_없으면_지도를_숨기고_미션을_못_불러오면_일정의_미션_설명을_쓴다() {
+    fun 미션을_못_불러오면_일정의_미션_설명을_쓰고_장소_정보는_비운다() {
         val schedules = FakeSchedules(Result.success(detail.copy(missionDescription = "일정 쪽 설명")))
 
-        // 기본 미션은 좌표·설명이 없다
+        // 기본 미션은 설명·주소·지도 링크가 없다
         val noCoordinates = viewModel(schedules, missions = FakeMissions(), scheduleRepository = schedules)
             .uiState.value.detail.detail!!
         val missionFailed = viewModel(schedules, missions = FakeMissions(Result.failure(MissionNotFoundException())), scheduleRepository = schedules)
             .uiState.value.detail.detail!!
 
-        assertNull(noCoordinates.location)
+        assertNull(noCoordinates.mapUrl)
         assertEquals("일정 쪽 설명", noCoordinates.description)
-        assertNull(missionFailed.location)
+        assertNull(missionFailed.mapUrl)
+        assertNull(missionFailed.subway)
+        // 미션을 못 불러오면 사진이 없어 기본 이미지를 쓴다
+        assertNull(missionFailed.imageUrl)
         assertEquals("일정 쪽 설명", missionFailed.description)
     }
 

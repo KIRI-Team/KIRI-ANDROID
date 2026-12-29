@@ -25,10 +25,6 @@
             </intent-filter>
         </activity>
         <!-- 앱이 백그라운드일 때 FCM 이 직접 띄우는 알림의 채널·아이콘 (PushNotifications.kt 와 같은 값) -->
-        <!-- 네이버 지도 SDK 클라이언트 ID (local.properties 의 NAVER_MAP_CLIENT_ID). 비어 있으면 상세 화면이 지도 대신 빈 박스를 보여준다 -->
-        <meta-data
-            android:name="com.naver.maps.map.NCP_KEY_ID"
-            android:value="${NAVER_MAP_CLIENT_ID}" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="kiri_general" />

@@ -6,6 +6,9 @@ import com.kiri.domain.mission.model.MissionGuide
 import com.kiri.domain.mission.model.MissionInfo
 import com.kiri.domain.mission.model.MissionPlace
 import com.kiri.domain.mission.model.MissionStatus
+import com.kiri.domain.mission.model.NearestSubway
+import com.kiri.domain.mission.model.RecommendationAnswer
+import com.kiri.domain.mission.model.RecommendationReason
 import com.kiri.domain.mission.model.WalkingLevel
 import java.time.LocalDate
 import java.time.LocalTime
@@ -101,6 +104,8 @@ internal data class MissionResponse(
     val bucketState: String? = null,
     val averageRating: Double? = null,
     val reviewCount: Int = 0,
+    val weeklyMission: Boolean = false,
+    val recommendationReason: RecommendationReasonResponse? = null,
 )
 
 @Serializable
@@ -110,7 +115,68 @@ internal data class MissionPlaceResponse(
     val address: String? = null,
     val latitude: Double? = null,
     val longitude: Double? = null,
+    val nearestSubway: NearestSubwayResponse? = null,
+    val mapUrl: String? = null,
 )
+
+@Serializable
+internal data class NearestSubwayResponse(
+    val stationName: String? = null,
+    val lines: List<String> = emptyList(),
+    val exitNo: String? = null,
+    val distanceMeters: Int? = null,
+)
+
+// questionDate 는 "2026-12-17" 처럼 온다
+@Serializable
+internal data class RecommendationReasonResponse(
+    val headline: RecommendationAnswerResponse? = null,
+    val question: String? = null,
+    val questionDate: String? = null,
+    val answers: List<RecommendationAnswerResponse> = emptyList(),
+)
+
+@Serializable
+internal data class RecommendationAnswerResponse(
+    val memberId: Long,
+    val nickname: String,
+    val familyRole: String? = null,
+    val characterImageUrl: String? = null,
+    val isMe: Boolean = false,
+    val isAnswered: Boolean = false,
+    val answer: String? = null,
+)
+
+internal fun NearestSubwayResponse.toNearestSubway(): NearestSubway? {
+    val station = stationName?.takeIf(String::isNotBlank) ?: return null
+    return NearestSubway(
+        stationName = station,
+        lines = lines.filter(String::isNotBlank),
+        exitNo = exitNo?.takeIf(String::isNotBlank),
+        distanceMeters = distanceMeters?.takeIf { it >= 0 },
+    )
+}
+
+private fun RecommendationAnswerResponse.toRecommendationAnswer() = RecommendationAnswer(
+    memberId = memberId,
+    nickname = nickname,
+    characterImageUrl = characterImageUrl,
+    isMe = isMe,
+    // 답했다고 와도 답변이 비어 있으면 답하지 않은 것으로 본다
+    answered = isAnswered && !answer.isNullOrBlank(),
+    answer = answer?.takeIf { isAnswered && it.isNotBlank() },
+)
+
+// 대표 답변이 없거나 대표 답변이 비어 있으면 추천 이유를 보여줄 수 없으니 null 로 둔다
+internal fun RecommendationReasonResponse.toRecommendationReason(): RecommendationReason? {
+    val headline = headline?.toRecommendationAnswer()?.takeIf { it.answered } ?: return null
+    return RecommendationReason(
+        headline = headline,
+        question = question?.takeIf(String::isNotBlank),
+        questionDate = questionDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
+        answers = answers.map { it.toRecommendationAnswer() },
+    )
+}
 
 @Serializable
 internal data class MissionGuideResponse(
@@ -140,11 +206,20 @@ internal fun MissionResponse.toMissionInfo() = MissionInfo(
     durationMaxMinutes = durationMaxMinutes,
     walkingLevel = WalkingLevel.entries.firstOrNull { it.name == walkingLevel },
     sourceUrl = sourceUrl,
-    place = place?.let { MissionPlace(it.placeId, it.name, it.address, it.latitude, it.longitude) },
+    place = place?.let {
+        MissionPlace(
+            it.placeId, it.name, it.address, it.latitude, it.longitude,
+            nearestSubway = it.nearestSubway?.toNearestSubway(),
+            mapUrl = it.mapUrl?.takeIf(String::isNotBlank),
+        )
+    },
     steps = steps.map(MissionGuideResponse::toMissionGuide),
     bucketState = MissionBucketState.entries.firstOrNull { it.name == bucketState } ?: MissionBucketState.NONE,
     averageRating = averageRating,
     reviewCount = reviewCount,
+    weeklyMission = weeklyMission,
+    // 서버는 이번 주 미션이 아니면 null 로 보내지만, 앱도 이번 주 미션일 때만 쓴다
+    recommendationReason = recommendationReason?.takeIf { weeklyMission }?.toRecommendationReason(),
 )
 
 internal fun Double?.toMissionCardRating(): String? =

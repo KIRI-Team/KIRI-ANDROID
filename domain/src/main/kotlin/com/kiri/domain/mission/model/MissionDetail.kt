@@ -46,8 +46,20 @@ data class MissionDetail(
     val durationMaxMinutes: Int? = null,
     // 미션 설명 (서버가 화면 3줄 기준 최대 90자로 줄여 준다). 없으면 설명 문단을 숨긴다
     val description: String? = null,
-    // 장소 좌표. 없으면 지도를 숨긴다
-    val location: GeoLocation? = null,
+    // 미션(장소) 대표 사진. 없으면 기본 이미지를 쓴다
+    val imageUrl: String? = null,
+    // 사진 출처 ("한국관광공사 (공공누리 제1유형)"). 사진이 있을 때만 온다
+    val imageSource: String? = null,
+    // 장소 주소. 없으면 장소 이름(place)을 보여준다
+    val address: String? = null,
+    // 가장 가까운 지하철 출구. 없으면 지하철 줄을 숨긴다
+    val subway: NearestSubway? = null,
+    // 장소 위치를 여는 네이버 지도 링크. 지하철 문구를 누르면 외부 브라우저로 연다. 없으면 누를 수 없다
+    val mapUrl: String? = null,
+    // 내 가족의 이번 주 미션이면 true (상단 배지가 "이번 주 미션")
+    val weeklyMission: Boolean = false,
+    // 이번 주 미션 추천 이유. 없으면 추천 이유 줄을 숨긴다
+    val recommendationReason: RecommendationReason? = null,
 ) {
     val stepsLabel: String get() = expectedSteps?.let { "${it}보" } ?: walkingLevel ?: "정보 없음"
     val durationLabel: String get() {
@@ -85,16 +97,3 @@ fun rankNearby(places: List<NearbyPlace>, conditions: Set<Condition>): List<Near
 
 data class MissionPreview(val detail: MissionDetail, val reviews: List<MissionReview> = emptyList(), val curated: Boolean = false)
 
-// 위도·경도. 범위를 벗어난 좌표는 지도에 찍을 수 없으니 만들지 않는다 (of 가 null)
-data class GeoLocation(val latitude: Double, val longitude: Double) {
-    companion object {
-        fun of(latitude: Double?, longitude: Double?): GeoLocation? {
-            if (latitude == null || longitude == null) return null
-            if (!latitude.isFinite() || !longitude.isFinite()) return null
-            if (latitude !in -90.0..90.0 || longitude !in -180.0..180.0) return null
-            // 서버가 값이 없을 때 0,0 을 보내는 경우가 있어 바다 한가운데를 찍지 않도록 버린다
-            if (latitude == 0.0 && longitude == 0.0) return null
-            return GeoLocation(latitude, longitude)
-        }
-    }
-}
